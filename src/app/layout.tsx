@@ -33,10 +33,10 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export const viewport: Viewport = { themeColor: "#111113", interactiveWidget: "resizes-content" };
+export const viewport: Viewport = { themeColor: "#f8f8f7", interactiveWidget: "resizes-content" };
 
-// Runs before the page is painted, so a saved light theme never flashes dark.
-const theme = `try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch{}`;
+// Runs before the page is painted, so a saved dark theme never flashes light.
+const theme = `try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch{}`;
 
 // Worked out on the server, so the fact list never has to be sent to the browser.
 const ready = readyAnswers.map(({ question }) => ({ question, reply: readyAnswer(question)! }));
@@ -55,7 +55,7 @@ const person = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${geist.variable} ${bricolage.variable}`} suppressHydrationWarning>
+    <html lang="en" data-theme="light" className={`${geist.variable} ${bricolage.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: theme }} />
       </head>

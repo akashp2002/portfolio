@@ -52,7 +52,7 @@ export function ChatBubble() {
           <path d="m8.5 10.5 2.5 2.5 4.5-5" />
         </svg>
         <span>
-          Ask my AI<span className="max-sm:sr-only"> assistant</span>
+          Ask Akash AI
         </span>
       </button>
 
@@ -77,7 +77,7 @@ export function ChatBubble() {
           <>
             <div className="flex shrink-0 items-center justify-between gap-4 border-b border-line py-2 pr-2 pl-5 sm:pl-7">
               <h2 id="chat-title" className="font-display text-xl font-bold tracking-tight">
-                Ask my AI assistant
+                Ask Akash AI
               </h2>
               <button
                 type="button"
