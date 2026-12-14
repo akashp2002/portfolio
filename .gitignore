@@ -1,0 +1,15 @@
+# Dependencies and builds
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+
+# Secrets
+.env*
+!.env.example
+
+# Local tools
+.claude/
+AGENTS.md
+.DS_Store
