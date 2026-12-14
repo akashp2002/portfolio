@@ -4,9 +4,9 @@
 export const profile = {
   name: "Akash P",
   role: "AI engineer",
-  pitch: "I build LLM applications, measure how well they work, and ship them.",
-  background:
-    "MCA graduate (2026) from Kannur, Kerala. Open to remote work and to relocating.",
+  headline: "I build AI agents that can prove their answers.",
+  pitch: "I build AI agents and RAG systems, measure how well they work, and run them in production.",
+  openTo: "Available now for AI engineer roles, remote or relocating",
   email: "akashp4010@gmail.com",
   resumePath: "/Akash_P_Resume.pdf",
   links: [
@@ -16,26 +16,7 @@ export const profile = {
   ],
 };
 
-export const improvements = [
-  {
-    before: "0.68",
-    after: "0.94",
-    what: "Job ranking quality (NDCG@10)",
-    project: "CareerPilot AI",
-    slug: "careerpilot",
-  },
-  {
-    before: "92.5%",
-    after: "96.9%",
-    what: "Questions where the right source ranks first",
-    project: "Cloudflare Incident Assistant",
-    slug: "cloudflare-assistant",
-  },
-  {
-    before: "13.8 s",
-    after: "3.5 s",
-    what: "Reranking time per question, on CPU",
-    project: "Cloudflare Incident Assistant",
-    slug: "cloudflare-assistant",
-  },
-];
+/** Set by Vercel when the site is deployed, so links in previews and the sitemap are right. */
+export const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : "http://localhost:3000";

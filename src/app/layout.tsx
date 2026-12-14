@@ -1,24 +1,73 @@
-import type { Metadata } from "next";
-import { Schibsted_Grotesk } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Geist } from "next/font/google";
 import type { ReactNode } from "react";
-import { profile } from "@/content/profile";
+import { ChatBubble } from "@/components/chat/ChatBubble";
+import { ChatProvider } from "@/components/chat/ChatProvider";
+import { Contact } from "@/components/Contact";
+import { Header } from "@/components/Header";
+import { readyAnswers } from "@/content/answers";
+import { profile, siteUrl } from "@/content/profile";
+import { sampleDraft, sampleJob } from "@/content/sample-job";
+import { readyAnswer } from "@/lib/ask/check";
+import { checkDraft } from "@/lib/fit/check";
 import "./globals.css";
 
-const schibsted = Schibsted_Grotesk({
+const geist = Geist({
   subsets: ["latin"],
-  variable: "--font-schibsted",
+  variable: "--font-geist",
+  display: "swap",
+});
+
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-bricolage",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: `${profile.name}, ${profile.role}`,
-  description: `${profile.pitch} ${profile.background}`,
+  metadataBase: new URL(siteUrl),
+  title: { default: `${profile.name}, ${profile.role}`, template: `%s | ${profile.name}` },
+  description: `${profile.pitch} ${profile.openTo}.`,
+  alternates: { canonical: "./" },
+  openGraph: { type: "website", siteName: `${profile.name}, ${profile.role}`, locale: "en_US", url: "./" },
+  twitter: { card: "summary_large_image" },
+};
+
+export const viewport: Viewport = { themeColor: "#111113", interactiveWidget: "resizes-content" };
+
+// Runs before the page is painted, so a saved light theme never flashes dark.
+const theme = `try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch{}`;
+
+// Worked out on the server, so the fact list never has to be sent to the browser.
+const ready = readyAnswers.map(({ question }) => ({ question, reply: readyAnswer(question)! }));
+const sample = checkDraft(sampleDraft, sampleJob).requirements;
+
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  jobTitle: profile.role,
+  description: profile.pitch,
+  url: siteUrl,
+  sameAs: profile.links.map((link) => link.href),
+  knowsAbout: ["AI agents", "Retrieval-augmented generation", "LLM evaluation", "LangGraph", "Model Context Protocol"],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={schibsted.variable}>
-      <body className="font-sans antialiased">{children}</body>
+    <html lang="en" className={`${geist.variable} ${bricolage.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: theme }} />
+      </head>
+      <body className="font-sans antialiased">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
+        <ChatProvider email={profile.email} ready={ready} sample={sample}>
+          <Header />
+          <main id="main">{children}</main>
+          <Contact />
+          <ChatBubble />
+        </ChatProvider>
+      </body>
     </html>
   );
 }
