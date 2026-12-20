@@ -1,4 +1,4 @@
-// Sources: the repository's code and README at commit 35787a6, plus two questions asked on the live demo on 14 December 2026.
+// Sources: the repository's code and README at commit 61622a1, plus two questions asked on the live demo on 14 December 2026.
 import type { CaseStudy } from "./types";
 
 export const cloudflare: CaseStudy = {
@@ -241,6 +241,7 @@ export const cloudflare: CaseStudy = {
     points: [
       { title: "Settings change without code", text: "The reranker is an environment variable. That's how the demo can run without it." },
       { title: "One instance, on purpose", text: "Limits are kept in memory, which is fine for one server. Running several would need a shared store such as Redis.", file: "backend/app/security.py" },
+      { title: "Ready for another server", text: "A Docker Compose setup with automatic HTTPS can run the same backend on a free ARM server. GitHub Actions builds and tests it on a real ARM machine. The live demo is still on Railway.", file: "deploy/oracle/docker-compose.yml" },
     ],
   },
   lessons: {

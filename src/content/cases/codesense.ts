@@ -1,4 +1,4 @@
-// Sources: the repository's code. The rename output was made by running its own tool on a copy of CareerPilot.
+// Sources: the repository's code at commit 0f6830c. The rename output was made by running its own tool on a copy of CareerPilot.
 import type { CaseStudy } from "./types";
 
 export const codesense: CaseStudy = {
