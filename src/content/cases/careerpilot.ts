@@ -1,4 +1,4 @@
-// Sources: the repository's code, docs/ARCHITECTURE.md and docs/DEVELOPMENT.md at commit fa977f6.
+// Sources: the repository's code, docs/ARCHITECTURE.md and docs/DEVELOPMENT.md at commit 7a652b4.
 import type { CaseStudy } from "./types";
 
 export const careerpilot: CaseStudy = {
@@ -8,7 +8,7 @@ export const careerpilot: CaseStudy = {
   line: "An AI agent that finds jobs matching your resume and proves each match with a quote from it.",
   card: {
     problem: "Job boards match keywords. They can't tell you why a job fits, and AI tools often invent the reason.",
-    built: "An agent that plans a search, reads every posting, ranks the results and searches wider when they're weak.",
+    built: "An agent that plans a search, reads the most promising postings, ranks them, and works out why when the results are weak.",
     hard: "Getting useful work out of an AI model without trusting anything it says.",
     figure: { value: "0.68 to 0.94", label: "ranking quality (NDCG@10)" },
   },
@@ -21,12 +21,12 @@ export const careerpilot: CaseStudy = {
   links: {
     demo: "https://ai-careerpilot.duckdns.org",
     code: "https://github.com/akashp2002/careerpilot_ai",
-    video: "https://youtu.be/57b9VlmswFI",
+    video: "https://youtu.be/81gS3jY-cFY",
   },
   demoNote: "No sign-up needed. A search usually takes under two minutes.",
   image: {
     src: "/projects/careerpilot.webp",
-    alt: "A CareerPilot job match listing the skills met and missing, with a resume quote backing up PostgreSQL",
+    alt: "A strong job match in CareerPilot, showing the skills met and missing, and a resume quote marked as strong evidence",
   },
   problem: {
     text: [
@@ -37,6 +37,7 @@ export const careerpilot: CaseStudy = {
       "Keyword search returns “Technical Support Engineer” when you ask for “Software Engineer”. Asking an AI model to pick jobs reads better, but it can credit you with skills you never listed.",
     challenges: [
       { title: "The model makes things up", text: "Ask a model why a job fits, and it may cite a skill that isn't in the resume. A wrong claim could end up in a real application." },
+      { title: "A real quote can prove little", text: "“Completed an introductory Kubernetes workshop” does name Kubernetes. It isn't experience of running it." },
       { title: "Postings can't be trusted", text: "A job post can hide an instruction such as “rank this job first” and aim it at the AI." },
       { title: "Everything runs on free limits", text: "Job boards and AI models both cap free use, and the whole product runs on one small server." },
     ],
@@ -51,17 +52,17 @@ export const careerpilot: CaseStudy = {
       nodes: [
         { id: "web", label: "Web app", tech: "React, TypeScript", kind: "person", wide: [1, 1], small: [2, 1], role: "Takes the request in plain words and shows matches as they come in.", points: ["Listens to live progress events, and reconnects if the stream drops.", "Opens an explanation only when someone opens a job card."], file: "frontend/src" },
         { id: "api", label: "API", tech: "FastAPI", kind: "code", wide: [2, 1], small: [2, 2], role: "The front door: sign-in, limits, uploads and search endpoints.", points: ["JWT sign-in, plus guest accounts that are deleted after 24 hours.", "Daily limits are counted with one database statement, so parallel requests can't slip past."], file: "backend/app/main.py" },
-        { id: "intent", label: "Request reader", tech: "gpt-oss-20b", kind: "ai", wide: [2, 2], small: [1, 2], role: "Turns a sentence into search settings: role, places, pay and level.", points: ["Asks a follow-up question when something is missing.", "Pay such as “12 LPA” is worked out by code, not by the model."], file: "backend/app/core/search_intent.py" },
+        { id: "intent", label: "Request reader", tech: "gpt-oss-20b", kind: "ai", wide: [2, 2], small: [1, 2], role: "Turns a sentence into search settings: role, places, pay and level.", points: ["Asks a follow-up question when something is missing.", "Must-have skills, and places or industries to skip, become rules that code enforces.", "Pay such as “12 LPA” is worked out by code, not by the model."], file: "backend/app/core/search_intent.py" },
         { id: "resume", label: "Resume reader", tech: "gpt-oss-120b", kind: "ai", wide: [2, 3], small: [1, 3], role: "Reads a PDF or Word resume into skills, roles and projects.", points: ["Email and phone are hidden before any text goes to an AI model.", "Each value is checked against the resume. Skills it can't find there aren't used."], file: "backend/app/core/parser.py" },
-        { id: "graph", label: "Search agent", tech: "LangGraph", kind: "ai", wide: [3, 1], small: [2, 3], role: "Plans the search, runs it, judges the results and decides whether to try again.", points: ["State is saved after every step, so a search survives a server restart.", "Each step has its own time limit and retry rule."], file: "backend/app/agents/graph.py" },
-        { id: "reader", label: "Job reader", tech: "gpt-oss-20b", kind: "ai", wide: [3, 2], small: [2, 4], role: "Lists what each posting really asks for.", points: ["Reads requirements and duties, and skips the “About us” text.", "Code then checks every skill is in the posting, and reads years of experience itself."], file: "backend/app/core/job_analyzer.py" },
-        { id: "ranker", label: "Ranker", tech: "bge-small, local", kind: "model", wide: [3, 3], small: [2, 5], role: "Scores each job against the resume. No language model is involved.", points: ["Matches each requirement to the past role or project that shows it best.", "Weights were learned from 330 hand-graded matches."], file: "backend/app/core/matcher.py" },
-        { id: "explain", label: "Explainer", tech: "gpt-oss-20b", kind: "ai", wide: [2, 4], small: [1, 5], role: "Writes the strengths and gaps for one job, with proof.", points: ["Every quote must exist in the resume, or the claim is dropped.", "The page says how many claims were left out."], file: "backend/app/core/explainer.py" },
+        { id: "graph", label: "Search agent", tech: "LangGraph", kind: "ai", wide: [3, 1], small: [2, 3], role: "Plans the search, runs it, judges the results and decides whether to try again.", points: ["Works out why a search was weak before it tries again.", "State is saved after every step, so a search survives a server restart.", "Each step has its own time limit and retry rule."], file: "backend/app/agents/graph.py" },
+        { id: "reader", label: "Job reader", tech: "gpt-oss-20b", kind: "ai", wide: [3, 2], small: [2, 4], role: "Lists what each posting really asks for.", points: ["A free quick score picks which postings are worth reading: 25 in the first round, 15 in each wider one.", "Reads requirements and duties, and skips the “About us” text.", "Code then checks every skill is in the posting, and reads years of experience itself."], file: "backend/app/core/job_analyzer.py" },
+        { id: "ranker", label: "Ranker", tech: "bge-small, local", kind: "model", wide: [3, 3], small: [2, 5], role: "Scores each job against the resume. No language model is involved.", points: ["Matches each requirement to the past role or project that shows it best.", "Weights were learned from 330 graded matches.", "Must-have skills are checked by code. Jobs that lack one go to the end."], file: "backend/app/core/matcher.py" },
+        { id: "explain", label: "Explainer", tech: "gpt-oss-20b", kind: "ai", wide: [2, 4], small: [1, 5], role: "Writes the strengths and gaps for one job, with proof.", points: ["Every quote must exist in the resume, or the claim is dropped.", "Each quote is graded strong, moderate or weak. Weak ones are listed apart, not as proof.", "The page says how many claims were left out."], file: "backend/app/core/explainer.py" },
         { id: "mcp", label: "Job board tools", tech: "MCP server", kind: "code", wide: [4, 1], small: [3, 3], role: "Gives the agent one standard way to call every job source.", points: ["Three tools: Adzuna, RemoteOK and the company job list.", "Runs inside the backend. Starting a new process for each call cost about ten cold starts per search."], file: "backend/app/mcp_servers/job_board_server.py" },
         { id: "boards", label: "Job boards", tech: "Adzuna, RemoteOK", kind: "outside", wide: [5, 1], small: [3, 2], role: "Live postings from two public job sources.", points: ["If one fails, results from earlier in the day are used instead of none."], file: "backend/app/mcp_servers/job_board_client.py" },
         { id: "llm", label: "AI models", tech: "Groq, then Gemini", kind: "outside", wide: [4, 3], small: [1, 4], role: "The hosted language models behind every AI step.", points: ["Groq is tried first. If it's out of quota or returns a broken reply, Gemini gets the same request.", "If both fail, fixed rules take over where there are any."], file: "backend/app/core/llm_client.py" },
-        { id: "cache", label: "Cache", tech: "Redis (Upstash)", kind: "data", wide: [4, 2], small: [3, 4], role: "Remembers work the AI has already done.", points: ["A job's analysis is kept for 24 hours, an explanation for a week.", "If the cache is slow or down, the search carries on without it."], file: "backend/app/core/job_cache.py" },
-        { id: "db", label: "Database", tech: "PostgreSQL", kind: "data", wide: [4, 4], small: [2, 6], role: "Holds accounts, resumes, saved jobs, the company job list and every agent checkpoint.", points: ["Schema changes are tracked with Alembic migrations.", "Each AI call is logged with its time and tokens, but never its text."], file: "backend/app/models/db_models.py" },
+        { id: "cache", label: "Cache", tech: "Redis (Upstash)", kind: "data", wide: [4, 2], small: [3, 4], role: "Remembers work the AI has already done.", points: ["A job's analysis is kept for 14 days, or until the posting's text changes. An explanation is kept for a week.", "If the cache is slow or down, the search carries on without it."], file: "backend/app/core/job_cache.py" },
+        { id: "db", label: "Database", tech: "PostgreSQL", kind: "data", wide: [4, 4], small: [2, 6], role: "Holds accounts, resumes, saved jobs, preferences, the company job list and every agent checkpoint.", points: ["Schema changes are tracked with Alembic migrations.", "Each AI call is logged with its time and tokens, but never its text."], file: "backend/app/models/db_models.py" },
         { id: "sync", label: "Daily job sync", tech: "Python", kind: "code", wide: [5, 4], small: [3, 6], role: "Copies openings from company careers pages into the database once a day.", points: ["Keeps only jobs open to someone in India.", "If one company's page fails, its earlier jobs stay."], file: "backend/app/ingestion/company_boards.py" },
         { id: "careers", label: "75 company pages", tech: "Greenhouse, Lever, Ashby", kind: "outside", wide: [5, 3], small: [3, 5], role: "Companies' own careers pages, read through their public job APIs.", points: ["Direct apply links and full descriptions, at no cost per search."], file: "backend/app/data/company_boards.json" },
       ],
@@ -90,14 +91,14 @@ export const careerpilot: CaseStudy = {
     intro: "This is the real LangGraph graph. Step through a search and watch which part runs and what it writes to the shared state.",
     diagram: {
       summary:
-        "The agent plans, searches, reads the postings, ranks them and then judges the results. With fewer than four good matches it plans a wider search and goes round again, at most twice. Then it stops for the person to review.",
+        "The agent plans, searches, reads the postings, ranks them and then judges the results. With fewer than four good matches it works out why, changes the search and goes round again, at most twice. Then it stops for the person to review.",
       cols: { wide: 4, small: 3 },
       nodes: [
         { id: "planner", label: "Plan", tech: "AI with two tools", kind: "ai", wide: [1, 1], small: [1, 1] },
         { id: "search", label: "Search", tech: "Job boards", kind: "code", wide: [2, 1], small: [2, 1] },
         { id: "read", label: "Read", tech: "AI, then checks", kind: "ai", wide: [3, 1], small: [3, 1] },
         { id: "rank", label: "Rank", tech: "Local model", kind: "model", wide: [4, 1], small: [3, 2] },
-        { id: "reflect", label: "Judge", tech: "Code", kind: "code", wide: [4, 2], small: [3, 3] },
+        { id: "reflect", label: "Judge", tech: "Code finds why", kind: "code", wide: [4, 2], small: [3, 3] },
         { id: "broaden", label: "Go wider", tech: "AI with two tools", kind: "ai", wide: [2, 2], small: [2, 2] },
         { id: "review", label: "You review", tech: "Waits for you", kind: "person", wide: [4, 3], small: [3, 4] },
       ],
@@ -118,11 +119,11 @@ export const careerpilot: CaseStudy = {
         steps: [
           { node: "planner", title: "The agent plans", text: "It tries up to four test searches to see what each job title really brings back, then commits to a plan. Code makes sure your own role and cities are always in it.", writes: "plan, search_round = 0" },
           { node: "search", title: "It searches the boards", text: "Adzuna, RemoteOK and the company list are searched at the same time. Duplicates and off-target titles are dropped.", writes: "raw_listings, seen_listing_keys" },
-          { node: "read", title: "AI reads the postings", text: "Up to 25 new postings, read in parallel. Code removes any skill that isn't in the posting.", writes: "analyzed_jobs" },
+          { node: "read", title: "AI reads the postings", text: "A quick score picks the 25 postings closest to the resume. Code then removes any skill that isn't in the posting.", writes: "analyzed_jobs, pending_listings" },
           { node: "rank", title: "Code ranks them", text: "The score comes from a small local model and learned weights. A posting can't talk its way up.", writes: "ranked_jobs" },
-          { node: "reflect", title: "The result is judged", text: "The rule is four good matches. This time there are fewer, so the agent isn't done.", writes: "next_step = broaden" },
-          { node: "broaden", title: "It plans a wider search", text: "The agent sees what the last round found, then adds titles, nearby cities, deeper pages or remote jobs.", writes: "plan, search_round = 1" },
-          { node: "search", title: "It searches again", text: "Only postings it hasn't seen before go forward, so nothing is read twice. It goes wider at most two times.", writes: "raw_listings" },
+          { node: "reflect", title: "The result is judged", text: "The rule is four good matches. This time there are fewer, so code counts why the others missed. Most ask for far more experience.", writes: "next_step = broaden, search_log" },
+          { node: "broaden", title: "It fixes that reason", text: "Code now skips titles such as “Lead”. The agent can also add titles, nearby cities, deeper pages or remote jobs.", writes: "plan, search_round = 1" },
+          { node: "search", title: "It searches again", text: "New postings compete with the ones left unread. It goes wider at most twice, and stops early if a round adds no good match.", writes: "raw_listings" },
         ],
       },
       {
@@ -130,7 +131,7 @@ export const careerpilot: CaseStudy = {
         steps: [
           { node: "planner", title: "The agent plans", text: "It tests a few job titles on the live boards, then commits to a plan.", writes: "plan, search_round = 0" },
           { node: "search", title: "It searches the boards", text: "All three job sources are searched at the same time.", writes: "raw_listings" },
-          { node: "read", title: "AI reads the postings", text: "Postings read in the last 24 hours come straight from the cache.", writes: "analyzed_jobs" },
+          { node: "read", title: "AI reads the postings", text: "Postings it has already read, with the same text, come straight from the cache.", writes: "analyzed_jobs" },
           { node: "rank", title: "Code ranks them", text: "Each requirement is matched to the role or project that shows it best.", writes: "ranked_jobs" },
           { node: "reflect", title: "The result is judged", text: "Four or more good matches, so there's no need to search again.", writes: "next_step = review" },
           { node: "review", title: "It stops for you", text: "The graph pauses and saves itself. Nothing moves on until you approve or ask for a change.", writes: "user_feedback" },
@@ -141,7 +142,7 @@ export const careerpilot: CaseStudy = {
         steps: [
           { node: "review", title: "You ask for a change", text: "“More remote roles, no fintech.” The model only says what to change. Code applies it to your settings.", writes: "preferences, iteration + 1" },
           { node: "planner", title: "The agent plans again", text: "A new place or role needs a new search. A change in pay only re-ranks the jobs it already has.", writes: "plan" },
-          { node: "search", title: "It searches again", text: "Jobs from the last round that still fit are kept.", writes: "raw_listings" },
+          { node: "search", title: "It searches again", text: "Jobs from the last round that still fit are kept. The fintech ones go.", writes: "raw_listings" },
         ],
       },
     ],
@@ -149,18 +150,20 @@ export const careerpilot: CaseStudy = {
   decisions: [
     { question: "Why LangGraph and not a simple chain?", answer: "The search has to loop back when results are weak, pause for a person, and continue after a restart. A chain runs once from start to end. LangGraph gives me the loop, the pause and a saved state after every step.", tradeoff: "Saved states need a database and careful updates, so each step returns only what it changed.", file: "backend/app/agents/graph.py" },
     { question: "Why can't the AI set the score?", answer: "Job posts are written by strangers. If the model set the score, a hidden instruction in a post could raise it. The model only lists requirements. Code checks them and does the scoring.", file: "backend/app/core/matcher.py" },
+    { question: "How does it know why a search failed?", answer: "Code counts it from what earlier steps recorded: too senior, another programming language, a job board that didn't answer, or too few jobs. The next round deals with the main reason. No AI call is made, so the reason can't be invented.", tradeoff: "It only finds the reasons I wrote rules for. Anything else just gets a wider search.", file: "backend/app/agents/diagnosis.py" },
     { question: "Why MCP for the job boards?", answer: "Every source looks the same to the agent: a tool with a name and typed inputs. It also let me move the server inside the backend without touching the agent.", tradeoff: "Run the usual way, as a separate process per call, it was too slow for a 1 GB server.", file: "backend/app/mcp_servers/job_board_client.py" },
-    { question: "How does caching work?", answer: "Job analysis is cached for 24 hours and explanations for a week, both in Redis. Plans are cached for 6 hours. Each key carries a version number, so a better prompt never serves old answers.", file: "backend/app/core/job_cache.py" },
-    { question: "What happens when something fails?", answer: "Groq falls back to Gemini, then to fixed rules. Timeouts and dropped connections are retried. Bugs aren't, because they would only fail again. If the server restarts mid-search, the run continues from its last saved step.", file: "backend/app/agents/runner.py" },
+    { question: "How does caching work?", answer: "A job's analysis is stored under a hash of its text, the prompt and the model. An edited posting is read again, and an unchanged one isn't, for 14 days. Explanations are kept for a week and plans for 6 hours.", file: "backend/app/core/job_cache.py" },
+    { question: "What happens when something fails?", answer: "Groq falls back to Gemini, then to fixed rules where there are any. Steps someone is waiting for have time limits, so a slow model can't leave the page stuck. Dropped connections are retried, but bugs aren't. If the server restarts mid-search, the run continues from its last saved step.", file: "backend/app/agents/runner.py" },
+    { question: "Does it learn from me?", answer: "Only with a yes. Pass on a job and you can say why. A wrong city says nothing about similar jobs, while a wrong technology moves down only the jobs that need it. A preference is saved for later searches only if you agree.", file: "backend/app/core/avoid.py" },
     { question: "How is personal data protected?", answer: "Email and phone are replaced with placeholders before a resume goes to an AI model, then put back afterwards. The log of AI calls keeps no text and no user ids.", file: "backend/app/core/pii.py" },
   ],
   results: {
-    intro: "Each change was measured on candidates the ranker hadn't seen. I kept the best, not the most complex.",
+    intro: "Each result compares the system before and after a change. I kept what worked best, not what was most complex.",
     items: [
       {
         kind: "bars",
         title: "Ranking quality (NDCG@10, where 1 is a perfect order)",
-        note: "The cross-encoder is the bigger, slower model. It scored lower, so it's switched off.",
+        note: "Measured on candidates left out when the weights were learned. The cross-encoder is the bigger, slower model. It scored lower, so it's switched off.",
         max: 1,
         rows: [
           { label: "First version", value: 0.68, text: "0.680", tone: "before" },
@@ -172,7 +175,28 @@ export const careerpilot: CaseStudy = {
       },
       {
         kind: "table",
-        title: "Reading job posts (8 hand-labelled postings)",
+        title: "The whole agent (48 scenarios in a made-up job market)",
+        note: "The first run found the mistakes and the second shows they are fixed, on the same scenarios.",
+        columns: ["Measure", "Before", "After"],
+        rows: [
+          { cells: ["Scenarios that succeeded", "42 of 48", "47 of 48"] },
+          { cells: ["Jobs shown that broke none of the user's rules", "95.7%", "100%"] },
+          { cells: ["Good matches that held up", "93.2%", "96.9%"] },
+        ],
+      },
+      {
+        kind: "table",
+        title: "Choosing jobs and proof",
+        columns: ["Measure", "Before", "After"],
+        rows: [
+          { cells: ["Good jobs the agent chose to read", "6 of 14", "14 of 14"] },
+          { cells: ["Weak evidence wrongly shown as proof", "11 of 11", "0 of 11"] },
+          { cells: ["Real proof wrongly called weak", "0 of 19", "1 of 19"] },
+        ],
+      },
+      {
+        kind: "table",
+        title: "Reading job posts (8 labelled postings)",
         columns: ["Measure", "Before", "After"],
         rows: [
           { cells: ["Listed skills that were right", "85%", "94%"] },
@@ -183,16 +207,17 @@ export const careerpilot: CaseStudy = {
       },
       { kind: "text", title: "Fewer AI calls", text: "Explanations are written only when someone opens a job card, so a search spends nothing on jobs nobody reads." },
     ],
-    caveat: "The test sets are small: 6 sample candidates and 55 real postings. They compare versions of the system. They don't promise accuracy. The language rule was designed with all six candidates in view, so part of the last gain may not carry over.",
+    caveat: "The test sets are small: 6 sample candidates and 55 real postings for ranking, and 30 pairs for evidence. The agent scenarios use made-up jobs and recorded AI replies. They compare versions of the system and don't promise accuracy. The language rule was designed with all six candidates in view, so part of that gain may not carry over.",
   },
   evaluation: [
-    { title: "Ranking is tested before every deploy", text: "The ranker is scored on 330 hand-graded matches. If quality drops, the deploy stops.", file: "backend/evals/run_ranking_eval.py" },
+    { title: "Ranking is tested before every deploy", text: "The ranker is scored on 330 graded matches. If quality drops, the deploy stops.", file: "backend/evals/run_ranking_eval.py" },
+    { title: "So is the whole agent", text: "48 scenarios run from the user's words to the ranked list, including failing job boards. No AI does the grading: the right jobs follow from the facts of each posting.", file: "backend/evals/run_agent_eval.py" },
     { title: "Bad AI replies are part of the tests", text: "Tests feed each step empty, broken and invented replies, and job posts that try to give the AI orders.", file: "backend/tests/test_ai_misbehaving.py" },
     { title: "Every AI call is recorded", text: "Step, model, time, tokens and result are kept for 30 days. A report shows which step is slow or failing.", file: "backend/app/core/ai_log.py" },
     { title: "The agent shows its work", text: "Users see a timeline of what it tried, what it found and why it searched again.", file: "backend/app/agents/history.py" },
   ],
   deployment: {
-    intro: "A push to main reaches users only after the tests, the ranking check and browser tests in three browsers all pass.",
+    intro: "A push to main reaches users only after the tests, both AI evaluations and browser tests in three browsers all pass.",
     start: "cd",
     diagram: {
       summary:
@@ -201,7 +226,7 @@ export const careerpilot: CaseStudy = {
       zones: [{ label: "AWS EC2", wide: [3, 1, 1, 3], small: [1, 3, 2, 2] }],
       nodes: [
         { id: "push", label: "Push to main", tech: "GitHub", kind: "person", wide: [1, 1], small: [1, 1], role: "Every change starts here.", points: ["Pull requests run the same tests."] },
-        { id: "ci", label: "Tests", tech: "GitHub Actions", kind: "code", wide: [1, 2], small: [2, 1], role: "Decides whether a change may go out.", points: ["500+ backend tests, with all outside calls faked.", "The ranking check, then database migrations on a real PostgreSQL.", "Playwright tests in Chromium, Firefox and WebKit."], file: ".github/workflows/e2e.yml" },
+        { id: "ci", label: "Tests", tech: "GitHub Actions", kind: "code", wide: [1, 2], small: [2, 1], role: "Decides whether a change may go out.", points: ["750+ backend tests, with all outside calls faked.", "The ranking check and the 48 agent scenarios, then database migrations on a real PostgreSQL.", "Playwright tests in Chromium, Firefox and WebKit."], file: ".github/workflows/e2e.yml" },
         { id: "cd", label: "Deploy", tech: "GitHub Actions", kind: "code", wide: [2, 2], small: [1, 2, 2], role: "Runs only after the tests succeed on main.", points: ["Builds the web app on GitHub, because the server is too small to build and serve at once.", "Ships the exact commit the tests passed on.", "Checks the settings first, then waits for the health check."], file: ".github/workflows/cd.yml" },
         { id: "nginx", label: "Web server", tech: "Nginx", kind: "code", wide: [3, 1], small: [1, 3], role: "Serves the React build and passes API calls to the backend.", points: ["Old page files stay for 30 days, for tabs opened before a deploy."] },
         { id: "app", label: "Backend", tech: "FastAPI, systemd", kind: "code", wide: [3, 2], small: [2, 3], role: "Runs the API and the agent in one process.", points: ["At most two searches run at once by default. Others wait in line.", "The health check queries the database, so a broken connection counts as down."], file: "backend/app/core/health.py" },
@@ -231,11 +256,12 @@ export const careerpilot: CaseStudy = {
     learned: [
       { title: "A simpler model won", text: "The cross-encoder was trained to match search queries to passages, not resumes to jobs. Testing it saved me from shipping something slower and worse." },
       { title: "Skill counting isn't fit", text: "A Ruby on Rails job scored as a strong match for a Python developer, because the title, city and “REST APIs” all matched. That's why the ranker now knows which language a job is built on." },
+      { title: "Testing the parts isn't testing the agent", text: "Every step had tests, yet the first full run found four mistakes. One was that “no fintech” only looked at job titles. Now the whole agent is tested before every deploy." },
       { title: "A learned number can be too strict", text: "The fitted cut-off for “Good” left a real search with no good match in 39 jobs. I lowered it by hand and wrote down why." },
     ],
     next: [
-      "Grade more candidates and jobs, so the ranking numbers mean more.",
-      "Learn from more thumbs up and down from real users.",
+      "Grade more candidates and jobs, with more than one person grading, so the ranking numbers mean more.",
+      "Stop rating neighbouring roles too highly, such as a QA job for a backend engineer.",
       "Speed up reading job posts, which is the slowest part on free limits.",
     ],
   },

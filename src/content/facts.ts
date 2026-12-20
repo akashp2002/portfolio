@@ -26,7 +26,7 @@ const education = { label: "Education", href: "/about#journey" };
 export const facts: Fact[] = [
   {
     id: "agents",
-    text: "Built an AI agent with LangGraph that plans its own job searches and searches wider when matches are weak.",
+    text: "Built an AI agent with LangGraph that plans its own job searches, works out why results are weak and searches again.",
     source: careerpilot,
     best: "strong",
     terms: ["agent*", "langgraph", "langchain", "orchestrat*", "tool calling", "tool use", "function calling"],
@@ -79,6 +79,13 @@ export const facts: Fact[] = [
     source: cloudflare,
     best: "strong",
     terms: ["evaluat*", "eval*", "benchmark*", "answer quality", "model quality", "hallucinat*", "llm-as-judge"],
+  },
+  {
+    id: "agent-evaluation",
+    text: "Tests the whole CareerPilot AI agent on 48 scenarios before every deploy. Fixing what the first run found raised it from 42 passing to 47.",
+    source: careerpilot,
+    best: "strong",
+    terms: ["evaluat*", "eval*", "benchmark*", "agent*", "regression test*", "model quality"],
   },
   {
     id: "ranking",
@@ -159,7 +166,7 @@ export const facts: Fact[] = [
   },
   {
     id: "ci-cd",
-    text: "Deploys through GitHub Actions only after 500+ tests and a ranking-quality check pass.",
+    text: "Deploys CareerPilot AI through GitHub Actions only after 750+ tests, a ranking check and an agent evaluation pass.",
     source: careerpilot,
     best: "strong",
     terms: ["ci/cd", "ci cd", "cicd", "continuous integration", "continuous deployment", "github actions", "devops", "mlops", "llmops", "testing", "pytest", "unit test*", "automated test*", "deploy*", "git", "github", "version control"],

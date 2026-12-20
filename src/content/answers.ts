@@ -39,7 +39,7 @@ const background: Known[] = [
   },
   {
     id: "careerpilot",
-    text: "CareerPilot AI is an agent that plans job searches, reads each posting, ranks the results and shows the resume quote behind every match. It's live on AWS. I started it in August 2026.",
+    text: "CareerPilot AI is an agent that plans job searches, reads the most promising postings, ranks them and backs each strength with a quote from the resume. When results are weak, it works out why and searches again. It's live on AWS. I started it in August 2026.",
     source: { label: "CareerPilot AI", href: "/work/careerpilot" },
   },
   {

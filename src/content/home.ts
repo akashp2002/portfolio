@@ -2,11 +2,11 @@ type Color = "coral" | "jade" | "gold";
 
 /** What I work on, each with one thing that shows it. */
 export const capabilities: { name: string; text: string; link: { label: string; href: string }; color: Color }[] = [
-  { name: "Agentic AI", text: "LangGraph agents that plan, loop back when results are weak, and stop for a person.", link: { label: "See an agent run", href: "/work/careerpilot#workflow" }, color: "coral" },
+  { name: "Agentic AI", text: "LangGraph agents that plan, work out why results are weak, and stop for a person.", link: { label: "See an agent run", href: "/work/careerpilot#workflow" }, color: "coral" },
   { name: "RAG systems", text: "Keyword and vector search, rank fusion and reranking, with a source for each answer.", link: { label: "See the results", href: "/work/cloudflare-assistant#results" }, color: "jade" },
   { name: "LLM engineering", text: "Structured output, guardrails, model fallback and tests that catch bad answers.", link: { label: "See the evaluation", href: "/work/cloudflare-assistant#evaluation" }, color: "jade" },
   { name: "Backend systems", text: "FastAPI, background jobs, live streaming, PostgreSQL, Redis and tool servers.", link: { label: "See the architecture", href: "/work/codesense#architecture" }, color: "gold" },
-  { name: "Cloud deployment", text: "AWS with a pipeline that refuses to deploy when tests or ranking quality drop.", link: { label: "See the pipeline", href: "/work/careerpilot#deployment" }, color: "coral" },
+  { name: "Cloud deployment", text: "AWS with a pipeline that refuses to deploy when tests fail or AI quality drops.", link: { label: "See the pipeline", href: "/work/careerpilot#deployment" }, color: "coral" },
 ];
 
 /** How I work. Each one is something a project already does. */
