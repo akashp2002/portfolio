@@ -1,3 +1,4 @@
+import { ProjectTour } from "@/components/ProjectTour";
 import { AskMe } from "@/components/AskMe";
 import { Hero } from "@/components/Hero";
 import { MoreWork } from "@/components/MoreWork";
@@ -7,13 +8,13 @@ import { Work } from "@/components/Work";
 
 export default function Home() {
   return (
-    <>
+    <ProjectTour>
       <Hero />
-      <Snapshot />
       <Work />
-      <AskMe />
       <Principles />
+      <Snapshot />
+      <AskMe />
       <MoreWork />
-    </>
+    </ProjectTour>
   );
 }

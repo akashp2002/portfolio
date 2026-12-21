@@ -8,8 +8,8 @@ import { prefersStill } from "@/lib/motion";
 const TOUR_MS = 2800;
 
 const looks: Record<Level, { label: string; fill: string; text: string }> = {
-  strong: { label: "Strong match", fill: "var(--ink)", text: "font-medium text-paper" },
-  partial: { label: "Partial match", fill: "var(--raised)", text: "underline decoration-field decoration-2 underline-offset-4" },
+  strong: { label: "Strong match", fill: "color-mix(in srgb, var(--jade) 15%, var(--card))", text: "font-medium text-ink" },
+  partial: { label: "Partial match", fill: "color-mix(in srgb, var(--gold) 19%, var(--card))", text: "underline decoration-field decoration-2 underline-offset-4" },
   missing: {
     label: "Not shown in my work",
     fill: "transparent",
@@ -85,7 +85,7 @@ export function MarkedJob({ job, requirements, tour = false, onTourEnd, fill = f
         tabIndex={0}
         role="group"
         aria-label="Marked job description. Choose a marked phrase to see the proof."
-        className={`relative overflow-y-auto px-5 py-4 leading-[1.7] whitespace-pre-wrap sm:px-7 ${fill ? "min-h-36 flex-1" : "max-h-96 lg:max-h-[25rem]"}`}
+        className={`relative [overflow-wrap:anywhere] overflow-y-auto px-5 py-4 leading-[1.7] whitespace-pre-wrap sm:px-7 ${fill ? "min-h-36 flex-1" : "max-h-[clamp(11rem,32dvh,22rem)]"}`}
       >
         {pieces.map(({ text, mark }, index) => {
           if (mark === null) return <span key={index}>{text}</span>;
@@ -110,7 +110,7 @@ export function MarkedJob({ job, requirements, tour = false, onTourEnd, fill = f
         })}
       </div>
 
-      <div aria-live={tour ? "off" : "polite"} data-proof className="min-h-38 shrink-0 border-t border-line bg-panel px-5 py-4 sm:min-h-34 sm:px-7">
+      <div aria-live={tour ? "off" : "polite"} data-proof className="min-h-32 shrink-0 border-t border-line bg-panel px-5 py-3 sm:px-7">
         <p className="font-semibold">
           <span
             className={`stroke ml-0 ${looks[item.level].text}`}
@@ -128,7 +128,7 @@ export function MarkedJob({ job, requirements, tour = false, onTourEnd, fill = f
               href={proof.source.href}
               target="_blank"
               rel="noopener"
-              className="whitespace-nowrap underline decoration-accent decoration-2 underline-offset-4"
+              className="underline decoration-accent decoration-2 underline-offset-4"
             >
               {proof.source.label}
             </a>

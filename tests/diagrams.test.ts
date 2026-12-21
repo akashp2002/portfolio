@@ -92,3 +92,15 @@ test("every box that can be opened explains itself", () => {
     for (const node of [...architecture.diagram.nodes, ...deployment.diagram.nodes]) assert.ok(node.role, node.id);
   }
 });
+
+test("routing rules cover every displayed alternative at a decision", () => {
+  for (const { slug, workflow } of studies) {
+    for (const node of workflow.diagram.nodes) {
+      const outgoing = workflow.diagram.edges.filter((edge) => edge.from === node.id);
+      if (outgoing.some((edge) => edge.condition)) {
+        assert.ok(outgoing.every((edge) => edge.condition?.trim()), `${slug}: missing rule at ${node.id}`);
+      }
+      if (node.review) assert.equal(node.kind, "person");
+    }
+  }
+});

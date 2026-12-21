@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { projects } from "@/content/projects";
 import type { Metadata } from "next";
 import { SkillMap } from "@/components/SkillMap";
 import { bigHeading, page, textLink } from "@/components/ui";
@@ -11,6 +13,27 @@ export const metadata: Metadata = {
   description: "Akash P's skills and where each one was used, how the projects happened, and education.",
 };
 
+const decisions = [
+  {
+    project: projects.cloudflare,
+    text: "If the retrieved passages and their metadata contain none of the requested years, the assistant skips answer generation.",
+    section: "workflow",
+    label: "Follow the year check",
+  },
+  {
+    project: projects.careerpilot,
+    text: "A Ruby on Rails job ranked highly for a Python developer. I tested a second model and a language rule. The rule gave me the better ranking.",
+    section: "results",
+    label: "Compare the ranking tests",
+  },
+  {
+    project: projects.codesense,
+    text: "A developer should know exactly what they’re approving. CodeSense edits a copy and blocks publication if the diff changes after review.",
+    section: "evidence",
+    label: "Inspect the approval check",
+  },
+];
+
 const short: Record<Project, string> = {
   careerpilot: "CareerPilot",
   "cloudflare-assistant": "Cloudflare",
@@ -22,26 +45,47 @@ const [github, , leetcode] = profile.links;
 export default function About() {
   return (
     <>
-      <section className={`${page} py-14 sm:py-20`}>
-        <h1 className="max-w-4xl font-display text-[clamp(2.6rem,6vw,4.5rem)] leading-[0.99] font-bold tracking-[-0.04em] text-balance">
-          I like the part after the demo works.
-        </h1>
-        <div className="mt-8 grid max-w-4xl gap-x-12 gap-y-4 text-lg leading-relaxed md:grid-cols-2">
-          <p>
-            Getting a language model to answer is quick. Getting it to answer correctly, decline when it should and
-            keep working after the next change is the real job. That's where I spend my time.
-          </p>
-          <p>
-            I'm Akash, an AI engineer from Kannur, Kerala. I finished my MCA in 2026, so my experience comes from
-            building and running my own systems, two of them live. {profile.openTo}.
-          </p>
+      <section className={`${page} grid items-center gap-9 py-10 sm:py-14 lg:grid-cols-[1fr_1.05fr] lg:gap-16`}>
+        <div>
+          <p className="font-semibold text-accent">{profile.name} · {profile.role}</p>
+          <h1 className="mt-4 max-w-[19ch] font-display text-[clamp(2.4rem,4.6vw,4.5rem)] leading-[1.02] font-bold tracking-[-0.04em] text-balance">
+            I like the part after the demo works.
+          </h1>
+          <div className="mt-6 max-w-[54ch] space-y-4 text-lg leading-relaxed text-pretty">
+            <p>
+              I’m from {profile.location}, India. I started with full-stack development and completed my MCA at TKM College of Engineering in 2026.
+            </p>
+            <p>
+              A test asked my first RAG assistant about March 3, 2026. It described an outage from March 3, 2013. The search had found the right day and month. I added a year check and tested when the assistant should decline to answer.
+            </p>
+            <p>I built all three projects independently and deployed two as public demos. {profile.openTo}.</p>
+          </div>
+          <nav aria-label="About sections" className="mt-5 flex flex-wrap gap-x-5 text-sm font-medium">
+            {[["Skills", "#skills"], ["Skill map", "#skill-map"], ["Education and projects", "#journey"]].map(([label, href]) => (
+              <a key={label} href={href} className={`${textLink} inline-flex min-h-11 items-center`}>{label}</a>
+            ))}
+          </nav>
+        </div>
+        <div className="rounded-3xl border border-line bg-card p-5 sm:p-8">
+          <h2 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Three decisions behind my work</h2>
+          <ol className="mt-4 divide-y divide-line">
+            {decisions.map(({ project, text, section, label }) => (
+              <li key={project.slug} data-color={project.color} className="py-4 last:pb-0">
+                <h3 className="font-semibold text-accent">{project.title}</h3>
+                <p className="mt-1 max-w-[60ch] leading-relaxed">{text}</p>
+                <Link href={`/work/${project.slug}#${section}`} className={`${textLink} inline-flex min-h-11 items-center gap-2 text-sm font-medium`}>
+                  {label} <span aria-hidden="true">→</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
       <section id="skills" aria-labelledby="skills-title" className="scroll-mt-16 border-t border-line">
         <div className={`${page} py-16 sm:py-24`}>
           <h2 id="skills-title" className={bigHeading}>
-            Skills, and where I used them
+            Where I used each skill
           </h2>
           <ul aria-label="What the dots mean" className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-muted">
             {cases.map((item) => (
@@ -96,7 +140,7 @@ export default function About() {
               How I got here
             </h2>
             <p className="mt-4 max-w-sm text-lg leading-relaxed text-muted">
-              Full-stack first, then AI systems. Projects are dated by their first commit.
+              I moved from building web applications to testing how AI systems behave. Project dates mark the first commit in each repository.
             </p>
           </div>
           <ol>

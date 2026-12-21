@@ -12,6 +12,7 @@ export type DiagramNode = {
   /** The tool or model behind it. */
   tech?: string;
   kind: NodeKind;
+  review?: boolean;
   wide: Place;
   small: Place;
   /** What it is responsible for. */
@@ -28,6 +29,8 @@ export type DiagramEdge = {
   /** Only for choices, such as "too few". */
   label?: string;
   dashed?: boolean;
+  /** Routing rule shown beside the active workflow step. */
+  condition?: string;
 };
 
 export type DiagramZone = { label: string; wide: [number, number, number, number]; small: [number, number, number, number] };
@@ -61,13 +64,18 @@ export type Result =
 export type Decision = { question: string; answer: string; tradeoff?: string; file?: string };
 export type Point = { title: string; text: string; file?: string };
 
-export type CaseStudy = {
+export type CaseOverview = {
   slug: string;
   title: string;
   color: "coral" | "jade" | "gold";
   line: string;
   /** Short version for the homepage card. */
-  card: { problem: string; built: string; hard: string; figure: { value: string; label: string } };
+  card: { summary: string; technologies: string[]; figure: { value: string; label: string } };
+  executive: {
+    decision: string;
+    results: [{ value: string; label: string }, { value: string; label: string }];
+    context: string;
+  };
   users: string;
   role: string;
   status: string;
@@ -76,8 +84,11 @@ export type CaseStudy = {
   repo: string;
   links: { demo?: string; code: string; video?: string };
   demoNote?: string;
-  image?: { src: string; alt: string };
+  image?: { src: string; alt: string; caption: string };
   problem: { text: string[]; before: string; challenges: Point[] };
+};
+
+export type CaseStudy = CaseOverview & {
   architecture: { intro: string; start: string; diagram: DiagramData };
   workflow: { intro: string; diagram: DiagramData; scenarios: Scenario[] };
   decisions: Decision[];

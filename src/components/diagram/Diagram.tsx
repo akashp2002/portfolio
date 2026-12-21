@@ -10,11 +10,12 @@ const kinds: Record<NodeKind, string> = {
   code: "code",
   data: "storage",
   outside: "outside service",
-  person: "where a person comes in",
+  person: "human interaction",
 };
 
 type Props = {
   data: DiagramData;
+  technical: boolean;
   /** Boxes shown as active. */
   active: string[];
   /** Connections drawn in colour, as "from>to". */
@@ -29,7 +30,7 @@ type Props = {
 type Spot = [number, number, number?, number?];
 type Drawn = { width: number; height: number; routes: Point[][] };
 
-export function Diagram({ data, active, lit, flowing, focus = false, onChoose }: Props) {
+export function Diagram({ data, technical, active, lit, flowing, focus = false, onChoose }: Props) {
   const grid = useRef<HTMLDivElement>(null);
   const [drawn, setDrawn] = useState<Drawn | null>(null);
 
@@ -57,6 +58,7 @@ export function Diagram({ data, active, lit, flowing, focus = false, onChoose }:
     };
     const sizes = new ResizeObserver(draw);
     sizes.observe(box);
+    box.querySelectorAll("[data-node]").forEach((node) => sizes.observe(node));
     return () => sizes.disconnect();
   }, [data]);
 
@@ -70,7 +72,7 @@ export function Diagram({ data, active, lit, flowing, focus = false, onChoose }:
     }) as CSSProperties;
 
   return (
-    <div className="diagram">
+    <div className="diagram" data-technical={technical}>
       <p className="sr-only">{data.summary}</p>
       <div
         ref={grid}
@@ -103,11 +105,12 @@ export function Diagram({ data, active, lit, flowing, focus = false, onChoose }:
                   <g key={`${key}${flow ? "-flow" : ""}`}>
                     <path
                       d={toPath(points)}
-                      className={`wire ${flow ? "wire-flow" : ""}`}
+                      className={`wire ${flow && !edge.dashed ? "wire-flow" : ""}`}
                       data-on={on}
+                      data-current={flow}
                       data-faded={focus && !on}
-                      {...(flow && { pathLength: 1 })}
-                      strokeDasharray={flow ? 1 : edge.dashed ? "4 5" : undefined}
+                      {...(flow && !edge.dashed && { pathLength: 1 })}
+                      strokeDasharray={edge.dashed ? "4 4" : flow ? 1 : undefined}
                     />
                     <path
                       d="M-7 -4.5 0 0 -7 4.5"
@@ -130,7 +133,8 @@ export function Diagram({ data, active, lit, flowing, focus = false, onChoose }:
               <span
                 key={`${edge.from}>${edge.to}`}
                 aria-hidden="true"
-                className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded bg-panel px-1.5 text-xs whitespace-nowrap text-muted"
+                className="wire-label pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded bg-panel px-1 text-xs whitespace-nowrap"
+                data-on={lit.has(`${edge.from}>${edge.to}`)}
                 style={{ left: x, top: y }}
               >
                 {edge.label}
@@ -142,8 +146,16 @@ export function Diagram({ data, active, lit, flowing, focus = false, onChoose }:
           const on = active.includes(node.id);
           const inner = (
             <>
-              <span className="node-name font-semibold">{node.label}</span>
-              {node.tech && <small className={data.cols.small > 2 ? "max-sm:hidden" : ""}>{node.tech}</small>}
+              <span className="node-name font-semibold">
+                {node.review && (
+                  <svg aria-hidden="true" viewBox="0 0 20 20" className="mr-1 inline size-4 align-text-bottom" fill="none" stroke="currentColor" strokeWidth="1.7">
+                    <circle cx="7" cy="5" r="3" />
+                    <path d="M1 17v-1a6 6 0 0 1 10-4m0 3 2.5 2.5L19 11" />
+                  </svg>
+                )}
+                {node.label}
+              </span>
+              {technical && node.tech && <small>{node.tech}</small>}
               <span className="sr-only">, {kinds[node.kind]}</span>
             </>
           );
@@ -171,6 +183,7 @@ const legend: { kind: NodeKind; label: string }[] = [
   { kind: "code", label: "Code" },
   { kind: "data", label: "Storage" },
   { kind: "outside", label: "Outside service" },
+  { kind: "person", label: "Human interaction" },
 ];
 
 /** Names the box styles used in one diagram. */
@@ -182,11 +195,22 @@ export function Legend({ data }: { data: DiagramData }) {
         .map(({ kind, label }) => (
           <li key={kind} className="flex items-center gap-2">
             <span aria-hidden="true" className="block h-4 w-6">
-              <span className="node !rounded !p-0" data-kind={kind} style={kind === "data" ? { borderBottomWidth: 4 } : undefined} />
+              <span className="node !p-0" data-kind={kind} style={{ borderRadius: kind === "person" ? 999 : 4, borderBottomWidth: kind === "data" ? 4 : undefined }} />
             </span>
             {label}
           </li>
         ))}
     </ul>
+  );
+}
+
+export function Paths({ data }: { data: DiagramData }) {
+  const alternate = data.edges.some((edge) => edge.dashed);
+  return (
+    <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 py-2 text-xs text-muted">
+      <span><i className="mr-1.5 inline-block w-5 align-middle border-t-2" />{alternate ? "Main path" : "Connection"}</span>
+      {alternate && <span><i className="mr-1.5 inline-block w-5 align-middle border-t-2 border-dashed" />Alternate path</span>}
+      <span><i className="mr-1.5 inline-block w-5 align-middle border-t-2 border-accent" />Highlighted</span>
+    </div>
   );
 }

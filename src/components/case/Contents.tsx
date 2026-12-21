@@ -29,7 +29,7 @@ export function Contents({ items }: { items: Item[] }) {
 
   return (
     <nav aria-label="On this page" className="sticky top-16 z-20 border-y border-line bg-paper">
-      <ul className="relative mx-auto flex max-w-6xl [scrollbar-width:none] overflow-x-auto px-2 sm:px-5">
+      <ul className="page-width relative flex [scrollbar-width:none] overflow-x-auto">
         {items.map((item) => (
           <li key={item.id}>
             <a

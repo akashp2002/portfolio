@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Geist } from "next/font/google";
 import type { ReactNode } from "react";
-import { ChatBubble } from "@/components/chat/ChatBubble";
 import { ChatProvider } from "@/components/chat/ChatProvider";
 import { Contact } from "@/components/Contact";
 import { Header } from "@/components/Header";
@@ -65,7 +64,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Header />
           <main id="main">{children}</main>
           <Contact />
-          <ChatBubble />
         </ChatProvider>
       </body>
     </html>

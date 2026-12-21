@@ -7,9 +7,9 @@ import { prefersStill } from "@/lib/motion";
 import { idFor, useChat, type Place, type Turn } from "./ChatProvider";
 
 const origin: Record<AskReply["by"], string> = {
-  ready: "Written by me",
+  ready: "Prewritten answer",
   ai: "Written by AI from my facts, checked by code",
-  facts: "The AI's wording didn't pass the checks, so this is mine",
+  facts: "From my project and resume notes",
   search: "The AI is busy, so these are my own notes",
   code: "",
 };
@@ -36,10 +36,10 @@ function Reply({ turn, email }: { turn: Turn; email: string }) {
         ))}
       </div>
       {reply && reply.sources.length > 0 && (
-        <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
-          <span className="text-muted">See</span>
+        <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span className="font-semibold">Sources</span>
           {reply.sources.map((source) => (
-            <a key={source.href} href={source.href} target="_blank" rel="noopener" className={link}>
+            <a key={source.href} href={source.href} target="_blank" rel="noopener" className={`${link} inline-flex min-h-11 items-center`}>
               {source.label}
             </a>
           ))}
@@ -63,7 +63,7 @@ function Reply({ turn, email }: { turn: Turn; email: string }) {
 
 /** Questions and answers about me. Common questions are answered on the spot, the rest by AI. */
 export function AskPanel({ place }: { place: Place }) {
-  const { email, ready, turns, ask, answering, openJob } = useChat();
+  const { email, ready, turns, ask, answering, openJob, clearTurns } = useChat();
   const [text, setText] = useState("");
   const list = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -83,6 +83,9 @@ export function AskPanel({ place }: { place: Place }) {
     setText("");
     // The button that was pressed goes away, so keep keyboard focus nearby. The page itself stays put.
     list.current?.focus({ preventScroll: true });
+    if (!fill && list.current && list.current.getBoundingClientRect().top < 80) {
+      list.current.scrollIntoView({ block: "center" });
+    }
   }
 
   function onSubmit(event: FormEvent) {
@@ -101,8 +104,7 @@ export function AskPanel({ place }: { place: Place }) {
   const asked = new Set(turns.map((turn) => turn.question));
   const left = ready.filter((item) => !asked.has(item.question));
 
-  // The row of buttons takes its height from the list, so the box never changes size.
-  const height = fill ? "min-h-0 flex-1" : turns.length > 0 && left.length > 0 ? "h-[21.6875rem]" : "h-[26rem]";
+  const height = fill ? "min-h-0 flex-1" : turns.length ? "h-80" : "max-sm:max-h-[22rem]";
 
   return (
     <>
@@ -114,22 +116,25 @@ export function AskPanel({ place }: { place: Place }) {
         className={`relative ${height} overflow-y-auto px-5 sm:px-7`}
       >
         {turns.length === 0 ? (
-          <ul className="flex min-h-full flex-col justify-center py-2">
-            {ready.map((item) => (
-              <li key={item.question} className="border-b border-line last:border-0">
-                <button
-                  type="button"
-                  onClick={() => send(item.question)}
-                  className={`group flex ${fill ? "min-h-13" : "min-h-15"} w-full cursor-pointer items-center justify-between gap-4 text-left text-lg font-medium transition-colors hover:text-accent`}
-                >
-                  {item.question}
-                  <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 shrink-0 fill-none stroke-current stroke-2 text-muted transition-transform group-hover:translate-x-1 group-hover:text-accent">
-                    <path d="M3 10h13M11 5l5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div className="py-5">
+            <p className="mb-3 text-sm font-semibold text-muted">Instant answers from my portfolio</p>
+            <ul className={fill ? "grid gap-2" : "grid gap-2 sm:grid-cols-2"}>
+              {ready.map((item) => (
+                <li key={item.question} className="flex">
+                  <button
+                    type="button"
+                    onClick={() => send(item.question)}
+                    className="group flex min-h-14 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-line px-3 py-2 text-left text-sm font-medium transition-colors hover:border-accent hover:bg-tint sm:text-base"
+                  >
+                    {item.question}
+                    <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 shrink-0 fill-none stroke-current stroke-2 text-muted transition-transform group-hover:translate-x-1 group-hover:text-accent">
+                      <path d="M3 10h13M11 5l5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
         ) : (
           <>
             {turns.map((turn, index) => (
@@ -146,12 +151,20 @@ export function AskPanel({ place }: { place: Place }) {
         )}
       </div>
 
+      {turns.length > 0 && (
+        <div className="flex shrink-0 items-center justify-between border-t border-line px-5 text-sm sm:px-7">
+          <span className="text-muted">Conversation</span>
+          <button type="button" disabled={answering} className="min-h-11 cursor-pointer font-medium underline disabled:opacity-50"
+            onClick={() => { clearTurns(); field.current?.focus({ preventScroll: true }); }}>Clear chat</button>
+        </div>
+      )}
       {turns.length > 0 && left.length > 0 && (
         <ul aria-label="More questions" className="flex shrink-0 gap-2 overflow-x-auto [@media(max-height:30.99rem)]:hidden border-t border-line px-5 py-3 sm:px-7">
           {left.map((item) => (
             <li key={item.question} className="shrink-0">
               <button
                 type="button"
+                disabled={answering}
                 onClick={() => send(item.question)}
                 className="min-h-11 cursor-pointer rounded-full border border-field px-4 transition-colors hover:border-ink"
               >
@@ -176,20 +189,20 @@ export function AskPanel({ place }: { place: Place }) {
             maxLength={QUESTION_MAX}
             autoComplete="off"
             enterKeyHint="send"
-            placeholder="Ask about my work"
+            placeholder="Ask a question"
             aria-describedby={id("question-note")}
-            className="min-h-12 min-w-0 flex-1 rounded-full border border-field bg-card px-5"
+            className="min-h-12 min-w-0 flex-1 rounded-full border border-field bg-card px-3 sm:px-5"
           />
           <button
             type="submit"
-            disabled={answering}
-            className="min-h-12 cursor-pointer rounded-full bg-accent px-6 font-semibold text-on-accent transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-70"
+            disabled={answering || text.trim().length < 2}
+            className="min-h-12 cursor-pointer rounded-full bg-accent px-6 font-semibold text-on-accent transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70"
           >
             Ask
           </button>
         </div>
         <p id={id("question-note")} className="mt-2.5 text-sm text-muted">
-          Typed questions go to Groq or Google Gemini, so please leave out anything confidential.
+          Custom questions may go to Groq or Google Gemini. Omit confidential details.
         </p>
       </form>
     </>

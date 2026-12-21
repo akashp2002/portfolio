@@ -134,9 +134,26 @@ test("a project can't be given another project's tools, hosting or results", () 
     ["What is the tech stack of CareerPilot?", "I built CareerPilot AI with Python, FastAPI, LangGraph and PostgreSQL. The frontend is React and TypeScript.", ["stack-careerpilot"]],
     ["Is anything live?", "Yes. CareerPilot AI is live on AWS. Cloudflare Incident Assistant is live on Railway and Vercel.", ["careerpilot", "cloudflare"]],
     ["Compare them", "CareerPilot AI uses PostgreSQL, while CodeSense uses Neo4j and Qdrant.", ["stack-careerpilot", "stack-codesense"]],
-    ["How accurate is search?", "Cloudflare Incident Assistant went from 92.5% to 96.9% top-1 retrieval accuracy on 322 questions.", ["search"]],
+    ["How accurate is search?", known.find((item) => item.id === "search")!.text, ["search"]],
   ] as [string, string, string[]][]) {
     assert.equal(reply(question, answer, facts).by, "ai", answer);
+  }
+});
+
+test("a valid number cannot be reassigned to a different test or deployment", () => {
+  for (const [id, draft] of [
+    ["search", "Cloudflare Incident Assistant went from 92.5% to 96.9% top-1 retrieval accuracy on 322 questions."],
+    ["search", "The Cloudflare live demo has 96.9% answer accuracy."],
+    ["evaluation", "The model answered 30 of 30 questions correctly."],
+    ["agent-evaluation", "CareerPilot passed 47 of 48 live job searches."],
+    ["ranking", "CareerPilot reached 0.94 by learning the weights alone."],
+    ["performance", "The whole answer takes 3.5 seconds."],
+  ]) {
+    const result = reply("What did you measure?", draft, [id]);
+    const source = known.find((item) => item.id === id)!;
+    assert.equal(result.by, "facts", id);
+    assert.equal(result.text, `${source.source.label} — ${source.text}`);
+    assert.deepEqual(result.sources, [source.source]);
   }
 });
 

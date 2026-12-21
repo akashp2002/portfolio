@@ -12,7 +12,7 @@ const plural = (count: number, one: string, many: string) => `${count} ${count =
 function RequirementRow({ item, prefix }: { item: Requirement; prefix: string }) {
   return (
     <li className="grid gap-x-8 gap-y-1 border-b border-line py-4 md:grid-cols-[1fr_1.6fr]">
-      <p className="font-medium break-words first-letter:uppercase">{item.phrase}</p>
+      <p className="min-w-0 font-medium break-words first-letter:uppercase">{item.phrase}</p>
       <div className="space-y-2 text-muted">
         {item.note && <p>{item.note}</p>}
         {item.evidence.map((proof) => (
@@ -46,10 +46,10 @@ export function FitReport({ report, email }: { report: Report; email: string }) 
 
   return (
     <>
-      <h2 id="fit-result" tabIndex={-1} className="scroll-mt-8 font-display text-4xl font-bold tracking-tight text-balance outline-none sm:text-6xl">
-        I strongly match {count("strong")} of {report.requirements.length} requirements
+      <h2 id="fit-result" tabIndex={-1} className="scroll-mt-20 font-display text-3xl font-bold tracking-tight text-balance sm:text-5xl">
+        Strong evidence for {count("strong")} of {report.requirements.length} requirements
       </h2>
-      {rest.length > 0 && <p className="mt-3 text-xl text-muted">{rest.join(", ")}</p>}
+      {rest.length > 0 && <p className="mt-3 text-lg text-muted">{rest.join(", ")}</p>}
       <div aria-hidden="true" className="mt-6 flex gap-1.5">
         {groups.flatMap((group) =>
           report.requirements

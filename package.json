@@ -3,6 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "record:tour": "node --experimental-strip-types scripts/record-tour.mjs",
+    "test:browser": "node --experimental-strip-types scripts/check-browser.mjs",
+    "test:links": "node --experimental-strip-types scripts/check-links.mjs",
+    "test:sources": "node --experimental-strip-types scripts/check-sources.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -15,10 +19,12 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "playwright": "^1.66.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2"
   }

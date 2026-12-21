@@ -7,7 +7,7 @@ import { JobPanel } from "./JobPanel";
 
 const uses: { id: Use; label: string }[] = [
   { id: "ask", label: "Ask a question" },
-  { id: "job", label: "Check a job" },
+  { id: "job", label: "Job fit" },
 ];
 
 /** The two tabs: ask a question about me, or check a job description against my work. */

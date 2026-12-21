@@ -6,5 +6,5 @@ export const size = shareSize;
 export const contentType = "image/png";
 
 export default function OpengraphImage() {
-  return shareImage({ title: profile.headline, line: "Agent and RAG systems, tested, measured and running in production.", foot: `${profile.name}, ${profile.role}` });
+  return shareImage({ title: profile.headline, line: profile.pitch, foot: `${profile.name}, ${profile.role}` });
 }

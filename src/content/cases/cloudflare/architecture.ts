@@ -1,0 +1,52 @@
+import type { CaseStudy } from "../types.ts";
+import { retrieval, reranking } from "../../metrics.ts";
+
+export const architecture: CaseStudy["architecture"] = {
+  intro: "The upper section handles questions. The dashed shortcut from retrieval to answer generation skips reranking in the demo. The lower section prepares reports for search. Choose any part to look inside.",
+  start: "retriever",
+  diagram: {
+    summary:
+      "A React page calls a FastAPI backend. Guardrails check the question, then a retriever combines keyword search held in memory with vector search in Qdrant, and an optional cross-encoder reorders the results. The demo skips that step. A language model writes the answer. A separate pipeline splits, labels and embeds the reports.",
+    cols: { wide: 5, small: 3 },
+    zones: [{ label: "Prepared ahead of time", wide: [1, 4, 5, 1], small: [1, 6, 3, 2] }],
+    nodes: [
+      { id: "web", label: "Web app", tech: "React on Vercel", kind: "person", wide: [1, 2], small: [2, 1], role: "Shows the answer as it's written, its sources, and how it was found.", points: ["A panel lists the search hits and scores behind each answer."], file: "frontend/src/App.jsx" },
+      { id: "limits", label: "Limits", tech: "In memory", kind: "code", wide: [1, 1], small: [1, 1], role: "Protects the free AI quota from one busy visitor.", points: ["5 questions a minute per visitor, and a daily cap for everyone together.", "At most four answers are written at once."], file: "backend/app/security.py" },
+      { id: "guards", label: "Guardrails", tech: "Plain code", kind: "code", wide: [2, 1], small: [1, 2], role: "Catches attempts to misuse the assistant before any AI call.", points: ["Strips hidden characters and catches attempts to override instructions.", "Stops an answer that starts repeating the system prompt."], file: "backend/rag/guardrails.py" },
+      { id: "api", label: "API", tech: "FastAPI on Railway", kind: "code", wide: [2, 2], small: [2, 2], role: "Runs each question through the pipeline and streams every stage back.", points: ["Loads models during startup, which can delay the first request on a cold server."], file: "backend/app/main.py" },
+      { id: "rewrite", label: "Rewriter", tech: "gpt-oss-20b", kind: "ai", wide: [3, 1], small: [3, 2], role: "Turns a follow-up such as “how long did it last?” into a full question that can be searched.", points: ["The rewritten question goes through the safety checks again."], file: "backend/rag/query_rewriting.py" },
+      { id: "retriever", label: "Hybrid retriever", tech: "Rank fusion", kind: "code", wide: [3, 2], small: [2, 3], role: "Runs both searches and merges their rankings.", points: ["Uses Reciprocal Rank Fusion, which compares positions instead of scores.", "Keyword results count 1.5 times as much, because they were right more often."], file: "backend/rag/retrieval.py" },
+      { id: "bm25", label: "Keyword search", tech: "BM25 in memory", kind: "code", wide: [4, 1], small: [1, 3], role: "Finds exact names, dates and figures.", points: ["Returns its top 10 from 1,204 passages.", "Keeps terms such as “1.1.1.1” and “p99” whole."], file: "backend/rag/text.py" },
+      { id: "vector", label: "Vector search", tech: "bge-small", kind: "model", wide: [4, 2], small: [3, 3], role: "Finds passages that mean the same thing in different words.", points: ["Returns its top 10, using a small embedding model that runs on the server."], file: "backend/rag/retrieval.py" },
+      { id: "qdrant", label: "Vector database", tech: "Qdrant Cloud", kind: "data", wide: [5, 2], small: [3, 4], role: "Stores the 1,204 passage vectors.", file: "backend/pipeline/upload_to_qdrant.py" },
+      { id: "rerank", label: "Reranker", tech: "bge-reranker-base", kind: "model", wide: [3, 3], small: [2, 4], role: "Reads the question and each passage together, then picks the best three.", points: [`Rescores the top ${reranking.candidates}. Scoring ${reranking.initialCandidates} took twice as long and wasn't more accurate.`, "Switched off on the live demo, where the free server is short on memory."], file: "backend/rag/reranking.py" },
+      { id: "llm", label: "Answer writer", tech: "gpt-oss-120b on Groq", kind: "ai", wide: [2, 3], small: [1, 4], role: "Receives the selected passages as context for the answer.", points: ["It's told to cite a source for each claim, or say it couldn't find the answer."], file: "backend/rag/generation.py" },
+      { id: "trace", label: "Tracing", tech: "LangSmith", kind: "outside", wide: [5, 1], small: [3, 5], role: "Records each search step, so I can see why an answer went wrong.", file: "backend/rag/retrieval.py" },
+      { id: "gate", label: "Quality gate", tech: "GitHub Actions", kind: "code", wide: [4, 3], small: [2, 5], role: `Checks retrieval on ${retrieval.questions} questions against configured minimum scores.`, file: "backend/evaluation/quality_gate.py" },
+      { id: "posts", label: `${retrieval.reports} reports`, tech: "2012 to 2026", kind: "outside", wide: [1, 4], small: [1, 6], role: "Public posts from the Cloudflare blog." },
+      { id: "chunk", label: "Splitter", tech: "LlamaIndex", kind: "code", wide: [2, 4], small: [2, 6], role: "Splits reports along their headings into 1,204 passages.", file: "backend/pipeline/chunk.py" },
+      { id: "header", label: "Labels", tech: "Title, date, section", kind: "code", wide: [3, 4], small: [3, 6], role: "Adds each report's title and date to every passage before it's indexed.", points: ["A passage on its own rarely says which outage it describes."], file: "backend/rag/text.py" },
+      { id: "embed", label: "Embedder", tech: "bge-small", kind: "model", wide: [5, 4], small: [3, 7], role: "Turns each passage into a vector once, ahead of time.", file: "backend/pipeline/embed.py" },
+    ],
+    edges: [
+      { from: "web", to: "api" },
+      { from: "api", to: "guards" },
+      { from: "limits", to: "guards" },
+      { from: "api", to: "retriever" },
+      { from: "guards", to: "rewrite", dashed: true },
+      { from: "rewrite", to: "retriever", dashed: true },
+      { from: "retriever", to: "bm25" },
+      { from: "retriever", to: "vector" },
+      { from: "vector", to: "qdrant" },
+      { from: "retriever", to: "llm", dashed: true },
+      { from: "retriever", to: "rerank" },
+      { from: "rerank", to: "llm" },
+      { from: "vector", to: "trace", dashed: true },
+      { from: "gate", to: "rerank", dashed: true },
+      { from: "posts", to: "chunk" },
+      { from: "chunk", to: "header" },
+      { from: "header", to: "embed" },
+      { from: "embed", to: "qdrant" },
+    ],
+  },
+};

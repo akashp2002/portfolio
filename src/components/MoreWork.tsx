@@ -4,7 +4,7 @@ import { page, textLink } from "./ui";
 export function MoreWork() {
   return (
     <section id="more" aria-labelledby="more-title" className="scroll-mt-16 border-t border-line">
-      <div className={`${page} grid gap-x-14 gap-y-8 py-20 sm:py-24 lg:grid-cols-[1fr_2fr]`}>
+      <div className={`${page} grid gap-x-14 gap-y-8 py-14 sm:py-20 lg:grid-cols-[1fr_2fr]`}>
         <h2 id="more-title" className="font-display text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
           Smaller projects
         </h2>

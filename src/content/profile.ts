@@ -1,12 +1,16 @@
 // Single source of truth for the facts on the site, taken from the resume.
 // Never add a phone number here: everything in this file is public.
 
+export const headlineLines = ["I build and test", "AI agents."] as const;
+
 export const profile = {
   name: "Akash P",
+  cgpa: 8.84,
+  location: "Kannur, Kerala",
   role: "AI engineer",
-  headline: "I build AI agents that can prove their answers.",
-  pitch: "I build AI agents and RAG systems, measure how well they work, and run them in production.",
-  openTo: "Available now for AI engineer roles, remote or relocating",
+  headline: headlineLines.join(" "),
+  pitch: "I independently built three AI systems, evaluated their behavior and deployed two as public demos.",
+  openTo: "Available now for remote work or relocation",
   email: "akashp4010@gmail.com",
   resumePath: "/Akash_P_Resume.pdf",
   links: [

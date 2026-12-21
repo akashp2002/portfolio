@@ -20,6 +20,10 @@ const gaps = notShown.filter((term) => !placesNotShown.includes(term));
 
 const byId = new Map(known.map((fact) => [fact.id, fact]));
 
+// A number can be present in the evidence and still describe the wrong metric.
+// Keep measured results together with their original scope and qualifications.
+const benchmarks = new Set(["search", "evaluation", "agent-evaluation", "ranking", "performance", "hardest-problem"]);
+
 const plain = (text: string) => text.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 
 function sourcesOf(facts: Known[], most = 3) {
@@ -171,6 +175,21 @@ export function checkAnswer(draft: AnswerDraft, question: string): Answer & { pr
   const text = draft.answer.replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
   let problem = problemWith(text, facts, question);
   if (!problem && gap && !says.test(text) && !gaps.some((term) => mentions(question, term) && mentions(text, term))) problem = "missed gap";
+
+  const values = new Set(numbersIn(text));
+  const measurements = facts.filter((item) =>
+    benchmarks.has(item.id) && numbersIn(item.text).some((value) => values.has(value)),
+  );
+  if (!gap && measurements.length && !measurements.some((item) => item.text === text)) {
+    const cited = measurements.slice(0, 3);
+    return {
+      text: cited.map((item) => `${item.source.label} — ${item.text}`).join("\n") + (reply ? `\n${reply}` : ""),
+      sources: sourcesOf(cited),
+      email: reply !== null,
+      by: "facts",
+      ...(problem && { problem }),
+    };
+  }
 
   // When the AI's wording fails a check, my own words take its place.
   const shown = problem

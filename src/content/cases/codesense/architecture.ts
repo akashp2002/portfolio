@@ -1,0 +1,47 @@
+import type { CaseStudy } from "../types.ts";
+
+export const architecture: CaseStudy["architecture"] = {
+  intro: "Choose any part to see its job. The refactoring agent can only act through the tool server, and only on a copy.",
+  start: "refactor",
+  diagram: {
+    summary:
+      "A React app talks to a FastAPI backend. A LangGraph supervisor routes each question to a search, dependency, explanation or refactoring specialist. The refactoring agent works through a separate MCP tool server on a copy of the repository. Cloning and indexing run in a Celery worker that fills Qdrant and Neo4j.",
+    cols: { wide: 5, small: 3 },
+    nodes: [
+      { id: "web", label: "Web app", tech: "React, TypeScript", kind: "person", wide: [1, 2], small: [2, 1], role: "Chat, repository picker and the diff you approve.", points: ["Shows which agent is working, live over a WebSocket."], file: "Frontend/src/App.tsx" },
+      { id: "queue", label: "Job queue", tech: "Redis", kind: "data", wide: [2, 1], small: [1, 2], role: "Holds cloning and indexing jobs, so the page never waits on them.", file: "Backend/src/codesense/celery_app.py" },
+      { id: "api", label: "API", tech: "FastAPI", kind: "code", wide: [2, 2], small: [2, 2], role: "Signs users in, keeps each person's repositories apart and publishes approved changes.", points: ["Every repository path is checked against its owner.", "Only accounts on an allowed list can open a pull request."], file: "Backend/src/codesense/api.py" },
+      { id: "users", label: "Accounts and jobs", tech: "SQLite", kind: "data", wide: [2, 3], small: [3, 2], role: "Stores users and the status of each job.", file: "Backend/src/codesense/database.py" },
+      { id: "github", label: "GitHub", tech: "Pull request", kind: "outside", wide: [1, 3], small: [3, 1], role: "Receives the diff you approved, as a pull request.", points: ["Opened by plain code after your approval. No AI is involved in this step."], file: "Backend/src/codesense/ingestion/github_loader.py" },
+      { id: "worker", label: "Index worker", tech: "Celery", kind: "code", wide: [3, 1], small: [1, 3], role: "Clones a repository and indexes it in the background.", points: ["Splits code by function and class with Tree-sitter, in 6 languages."], file: "Backend/src/codesense/tasks.py" },
+      { id: "supervisor", label: "Supervisor", tech: "LangGraph", kind: "ai", wide: [3, 2], small: [2, 3], role: "Works out what kind of request it is and sends it to the right specialist.", points: ["The model must answer with one of four labels.", "If the model fails, keyword rules make the choice."], file: "Backend/src/codesense/agents/supervisor.py" },
+      { id: "search", label: "Code search", tech: "Keyword and vector", kind: "model", wide: [4, 2], small: [2, 4], role: "Finds the code a question is about.", points: ["Combines meaning and exact words, merged inside Qdrant.", "“Where is X defined?” skips the AI model."], file: "Backend/src/codesense/agents/semantic_search.py" },
+      { id: "deps", label: "Dependency analysis", tech: "Tree-sitter", kind: "code", wide: [4, 3], small: [3, 3], role: "Lists what a change would affect.", points: ["In chat it reads the source itself, so the answer matches the code as it is now.", "Separate API endpoints answer from the Neo4j graph, up to 5 links away."], file: "Backend/src/codesense/agents/dependency_graph.py" },
+      { id: "explain", label: "Explainer", tech: "Language model", kind: "ai", wide: [3, 3], small: [1, 4], role: "Answers “how does this work?” from the code that was found.", file: "Backend/src/codesense/agents/explainer.py" },
+      { id: "refactor", label: "Refactor agent", tech: "gpt-oss-120b", kind: "ai", wide: [3, 4], small: [2, 5], role: "Makes the change on a copy of the repository.", points: ["A plain rename goes straight to the right tool, with no AI guessing.", "It has two minutes before it's stopped."], file: "Backend/src/codesense/agents/refactor.py" },
+      { id: "qdrant", label: "Code index", tech: "Qdrant", kind: "data", wide: [5, 2], small: [1, 5], role: "Holds each function and class, with a separate collection per user and repository.", file: "Backend/src/codesense/vector_store.py" },
+      { id: "neo4j", label: "Code graph", tech: "Neo4j", kind: "data", wide: [5, 3], small: [3, 4], role: "Stores which symbols call, import and inherit from each other.", file: "Backend/src/codesense/graph_store.py" },
+      { id: "mcp", label: "Tool server", tech: "MCP, own process", kind: "code", wide: [4, 4], small: [2, 6], role: "Gives the agent its tools, and refuses any it shouldn't use.", points: ["Runs as a separate process and never receives the AI keys.", "Only editing tools are allowed while the agent works.", "At most six tool calls per request."], file: "Backend/src/codesense/mcp/server.py" },
+      { id: "sandbox", label: "Working copy", tech: "Separate folder", kind: "data", wide: [5, 4], small: [3, 6], role: "Where edits happen. The working clone isn't changed until you approve.", file: "Backend/src/codesense/agents/supervisor.py" },
+    ],
+    edges: [
+      { from: "web", to: "api" },
+      { from: "api", to: "queue" },
+      { from: "queue", to: "worker" },
+      { from: "worker", to: "qdrant" },
+      { from: "worker", to: "neo4j" },
+      { from: "api", to: "users" },
+      { from: "api", to: "github" },
+      { from: "api", to: "supervisor" },
+      { from: "supervisor", to: "search" },
+      { from: "supervisor", to: "deps", dashed: true },
+      { from: "search", to: "explain", dashed: true },
+      { from: "deps", to: "explain", dashed: true },
+      { from: "search", to: "refactor", dashed: true },
+      { from: "search", to: "qdrant" },
+      { from: "deps", to: "neo4j", dashed: true },
+      { from: "refactor", to: "mcp" },
+      { from: "mcp", to: "sandbox" },
+    ],
+  },
+};

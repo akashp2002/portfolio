@@ -7,7 +7,7 @@ import { page, solidButton, textLink } from "./ui";
 export function Contact() {
   return (
     <footer id="contact" className="scroll-mt-16 border-t border-line bg-panel">
-      <div className={`${page} py-20 sm:py-28`}>
+      <div className={`${page} py-14 sm:py-20`}>
         <h2 className="max-w-4xl font-display text-5xl leading-[0.98] font-bold tracking-[-0.035em] text-balance sm:text-7xl">
           Hiring an AI engineer? Let's talk.
         </h2>

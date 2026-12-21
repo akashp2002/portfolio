@@ -1,3 +1,7 @@
+import { ranking, agentTests, retrieval, reranking, answerQuality, localModel } from "./metrics.ts";
+import { profile } from "./profile.ts";
+import { projects, projectSource } from "./projects.ts";
+
 // Everything the fit check is allowed to say about me.
 // The AI can only point at these by id. It never writes a claim itself.
 
@@ -14,9 +18,9 @@ export type Fact = {
   terms: string[];
 };
 
-const careerpilot = { label: "CareerPilot AI", href: "/work/careerpilot" };
-const cloudflare = { label: "Cloudflare Incident Assistant", href: "/work/cloudflare-assistant" };
-const codesense = { label: "CodeSense", href: "/work/codesense" };
+const careerpilot = projectSource(projects.careerpilot);
+const cloudflare = projectSource(projects.cloudflare);
+const codesense = projectSource(projects.codesense);
 const localLlm = {
   label: "Local LLM and RAG pipeline",
   href: "https://github.com/akashp2002/local-llm-rag-pipeline",
@@ -26,7 +30,7 @@ const education = { label: "Education", href: "/about#journey" };
 export const facts: Fact[] = [
   {
     id: "agents",
-    text: "Built an AI agent with LangGraph that plans its own job searches, works out why results are weak and searches again.",
+    text: "Built an AI agent with LangGraph that plans its own job searches, diagnoses weak results and can expand the search.",
     source: careerpilot,
     best: "strong",
     terms: ["agent*", "langgraph", "langchain", "orchestrat*", "tool calling", "tool use", "function calling"],
@@ -54,15 +58,15 @@ export const facts: Fact[] = [
   },
   {
     id: "rag",
-    text: "Built and deployed a RAG assistant with LlamaIndex that answers from 99 incident reports and cites its sources.",
+    text: `Built and deployed a RAG assistant with LlamaIndex that answers from ${retrieval.reports} incident reports and cites its sources.`,
     source: cloudflare,
     best: "strong",
     terms: ["rag", "retrieval*", "llamaindex", "knowledge base*", "question answering", "chatbot*", "ai assistant*", "llm*", "large language model*", "generative ai", "genai", "gen ai"],
   },
   {
     id: "search",
-    text: "Raised top-1 retrieval accuracy from 92.5% to 96.9% on 322 questions with hybrid search and reranking.",
-    source: cloudflare,
+    text: `${retrieval.metric} rose from ${retrieval.baseline} to ${retrieval.final} on ${retrieval.questions} questions using the ${retrieval.configuration}. Held-out accuracy was ${retrieval.heldOut}. ${retrieval.limitation}`,
+    source: projectSource(projects.cloudflare, "#results"),
     best: "strong",
     terms: ["search*", "retrieval*", "rerank*", "bm25", "semantic", "information retrieval", "relevance"],
   },
@@ -75,28 +79,28 @@ export const facts: Fact[] = [
   },
   {
     id: "evaluation",
-    text: "Built an LLM evaluation pipeline: 29 of 30 sampled answers judged correct, and all 30 unanswerable questions refused.",
-    source: cloudflare,
+    text: `With reranking enabled, a separate language model judged ${answerQuality.correct} of ${answerQuality.perGroup} sampled answers correct. The API’s refusal check counted ${answerQuality.refused} refusals on a separate set of ${answerQuality.perGroup} unanswerable questions.`,
+    source: projectSource(projects.cloudflare, "#results"),
     best: "strong",
     terms: ["evaluat*", "eval*", "benchmark*", "answer quality", "model quality", "hallucinat*", "llm-as-judge"],
   },
   {
     id: "agent-evaluation",
-    text: "Tests the whole CareerPilot AI agent on 48 scenarios before every deploy. Fixing what the first run found raised it from 42 passing to 47.",
-    source: careerpilot,
+    text: `CareerPilot passed ${agentTests.final} of ${agentTests.scenarios} scenarios, up from ${agentTests.baseline}, using ${agentTests.configuration}. The suite runs before automatic deployment.`,
+    source: projectSource(projects.careerpilot, "#results"),
     best: "strong",
     terms: ["evaluat*", "eval*", "benchmark*", "agent*", "regression test*", "model quality"],
   },
   {
     id: "ranking",
-    text: "Raised ranking quality (NDCG@10) from 0.68 to 0.94 by learning the ranking weights from graded examples.",
-    source: careerpilot,
+    text: `Raised ranking quality (${ranking.metric}) from ${ranking.baseline} to ${ranking.final} on ${ranking.matches} graded matches across ${ranking.candidates} synthetic profiles using ${ranking.configuration}. ${ranking.limitation}`,
+    source: projectSource(projects.careerpilot, "#results"),
     best: "strong",
     terms: ["ranking", "recommend*", "recommender*", "matching", "relevance"],
   },
   {
     id: "guardrails",
-    text: "Checks AI claims against the source text in code, and filters prompt injection.",
+    text: "Checks extracted skills against job postings and verifies that quoted evidence appears in the resume.",
     source: careerpilot,
     best: "strong",
     terms: ["guardrail*", "safety", "hallucinat*", "prompt injection", "responsible ai"],
@@ -110,7 +114,7 @@ export const facts: Fact[] = [
   },
   {
     id: "llm-apis",
-    text: "Calls models through the Groq and Gemini APIs, switching to Gemini automatically when Groq fails.",
+    text: "Uses the Groq and Gemini APIs, with Gemini as a fallback for structured planning requests.",
     source: careerpilot,
     best: "strong",
     terms: ["llm*", "large language model*", "gemini", "groq", "model api*", "generative ai", "genai", "gen ai", "foundation model*"],
@@ -159,14 +163,14 @@ export const facts: Fact[] = [
   },
   {
     id: "aws",
-    text: "Runs a live product on AWS, using EC2 and RDS behind Nginx.",
+    text: "Runs a public demo on AWS, using EC2 and RDS behind Nginx.",
     source: careerpilot,
     best: "strong",
     terms: ["aws", "amazon web services", "ec2", "rds", "cloud", "deploy*", "nginx", "linux"],
   },
   {
     id: "ci-cd",
-    text: "Deploys CareerPilot AI through GitHub Actions only after 750+ tests, a ranking check and an agent evaluation pass.",
+    text: `GitHub Actions automatically deploys CareerPilot AI after ${agentTests.backendTests} tests, a ranking check and an agent evaluation pass.`,
     source: careerpilot,
     best: "strong",
     terms: ["ci/cd", "ci cd", "cicd", "continuous integration", "continuous deployment", "github actions", "devops", "mlops", "llmops", "testing", "pytest", "unit test*", "automated test*", "deploy*", "git", "github", "version control"],
@@ -187,21 +191,21 @@ export const facts: Fact[] = [
   },
   {
     id: "performance",
-    text: "Cut reranking time on CPU from 13.8 s to 3.5 s by running the model directly with Hugging Face Transformers.",
-    source: cloudflare,
+    text: `Cut CPU reranking time from ${reranking.baselineSeconds} s to ${reranking.finalSeconds} s using Hugging Face Transformers directly and reranking ${reranking.candidates} candidates instead of ${reranking.initialCandidates}.`,
+    source: projectSource(projects.cloudflare, "#results"),
     best: "strong",
     terms: ["hugging face", "huggingface", "transformers", "cross-encoder*"],
   },
   {
     id: "shipping",
-    text: "Built and deployed two live AI products that anyone can try without signing up.",
+    text: "Independently built and deployed two public AI demos that visitors can try without signing up.",
     source: { label: "Projects", href: "/#work" },
     best: "strong",
     terms: ["production*", "end-to-end", "end to end", "shipped", "shipping", "deploy*", "prototype*", "ai application*", "ai solution*", "ai-powered", "ai system*", "ai product*"],
   },
   {
     id: "local-llm",
-    text: "Ran an open model locally with Ollama, fully on a 4 GB GPU, at about 54 tokens per second.",
+    text: `Ran an open model locally with Ollama, fully on a ${localModel.memoryGB} GB GPU, at about ${localModel.tokensPerSecond} tokens per second.`,
     source: localLlm,
     best: "strong",
     terms: ["ollama", "open source model*", "open-source model*", "open source llm*", "open-source llm*", "local model*", "local llm*", "self-host*", "gpu*"],
@@ -250,14 +254,14 @@ export const facts: Fact[] = [
   },
   {
     id: "degree",
-    text: "Master of Computer Applications (2026) from TKM College of Engineering, with a CGPA of 8.84/10.",
+    text: `Master of Computer Applications (2026) from TKM College of Engineering, with a CGPA of ${profile.cgpa}/10.`,
     source: education,
     best: "strong",
     terms: ["degree*", "bachelor*", "master*", "mca", "bca", "b.tech", "btech", "b.e", "m.tech", "computer science", "computer applications", "graduate*", "fresher*", "entry level", "entry-level", "cgpa"],
   },
   {
     id: "location",
-    text: "Open to remote work and to relocating. Based in Kannur, Kerala.",
+    text: `Open to remote work and to relocating. Based in ${profile.location}.`,
     source: { label: "Contact", href: "/about#contact" },
     best: "strong",
     terms: ["remote*", "relocat*", "hybrid", "onsite", "on-site", "in office", "in-office", "based in", "india", "bengaluru", "bangalore", "kochi", "cochin", "trivandrum", "thiruvananthapuram", "chennai", "hyderabad", "pune", "mumbai", "delhi", "gurgaon", "gurugram", "noida", "kerala"],

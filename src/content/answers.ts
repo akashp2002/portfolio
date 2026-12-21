@@ -1,6 +1,8 @@
 // What the question box may say about me, on top of the project facts in facts.ts.
 // Everything here is public. Never add a phone number, salary or anything private.
 
+import { retrieval, refusalResult } from "./metrics.ts";
+import { projects as catalog, projectSource } from "./projects.ts";
 import { facts } from "./facts.ts";
 import { profile } from "./profile.ts";
 
@@ -14,7 +16,7 @@ const smaller = { label: "Smaller projects", href: "/#more" };
 const background: Known[] = [
   {
     id: "who",
-    text: "I'm Akash P, an AI engineer who builds AI agents and RAG systems, measures how well they work and runs them in production.",
+    text: "I'm Akash P, an AI engineer. I independently built three AI systems and deployed two as public demos.",
     source: resume,
   },
   {
@@ -39,18 +41,18 @@ const background: Known[] = [
   },
   {
     id: "careerpilot",
-    text: "CareerPilot AI is an agent that plans job searches, reads the most promising postings, ranks them and backs each strength with a quote from the resume. When results are weak, it works out why and searches again. It's live on AWS. I started it in August 2026.",
-    source: { label: "CareerPilot AI", href: "/work/careerpilot" },
+    text: "CareerPilot AI is an agent that plans job searches, reads the most promising postings, ranks them and checks resume quotes used to explain matches. When results are weak, it can adjust the search. It's live on AWS. I started it in August 2026.",
+    source: projectSource(catalog.careerpilot),
   },
   {
     id: "cloudflare",
-    text: "Cloudflare Incident Assistant answers questions about Cloudflare outages from 99 public reports, cites its sources and declines when the reports don't have the answer. It's live. I started it in July 2026.",
-    source: { label: "Cloudflare Incident Assistant", href: "/work/cloudflare-assistant" },
+    text: `Cloudflare Incident Assistant answers questions about Cloudflare outages from ${retrieval.reports} public reports, cites its sources and can decline unsupported questions. The live demo skips reranking. I started it in July 2026.`,
+    source: projectSource(catalog.cloudflare),
   },
   {
     id: "codesense",
-    text: "CodeSense helps people understand and change an unfamiliar codebase. A supervisor sends each request to search, dependency, explanation or refactoring agents, and a person approves every change. I started it in September 2026.",
-    source: { label: "CodeSense", href: "/work/codesense" },
+    text: "CodeSense helps people understand and change an unfamiliar codebase. A supervisor sends each request to search, dependency, explanation or refactoring agents, and publishing a refactor requires approval of the diff. I started it in September 2026.",
+    source: projectSource(catalog.codesense),
   },
   {
     id: "smaller-projects",
@@ -59,7 +61,7 @@ const background: Known[] = [
   },
   {
     id: "masters",
-    text: "My highest education is a Master of Computer Applications (MCA) from TKM College of Engineering, from 2024 to 2026, with a CGPA of 8.84 out of 10.",
+    text: `My highest education is a Master of Computer Applications (MCA) from TKM College of Engineering, from 2024 to 2026, with a CGPA of ${profile.cgpa} out of 10.`,
     source: journey,
   },
   {
@@ -85,17 +87,17 @@ const background: Known[] = [
   {
     id: "machine-learning",
     text: "I use machine learning inside my projects: CareerPilot learns its ranking weights from graded examples, and my search systems run pretrained embedding and reranking models. I haven't trained a neural network for a project.",
-    source: { label: "CareerPilot AI", href: "/work/careerpilot#results" },
+    source: projectSource(catalog.careerpilot, "#results"),
   },
   {
     id: "looking-for",
-    text: "I'm looking for AI engineer roles and can join immediately, with no notice period. I'm open to remote work and to relocating. I'm based in Kannur, Kerala, India.",
+    text: `I'm looking for AI engineer roles and can join immediately, with no notice period. I'm open to remote work and to relocating. I'm based in ${profile.location}, India.`,
     source: { label: "Contact", href: "/about#contact" },
   },
   {
     id: "hardest-problem",
-    text: "One of the hardest problems was an answer about the wrong outage in my Cloudflare assistant. My evaluation exposed it, I fixed it, and 29 of 30 sampled answers were then judged correct.",
-    source: { label: "Cloudflare Incident Assistant", href: "/work/cloudflare-assistant#evaluation" },
+    text: `My Cloudflare assistant answered a question about 2026 with a 2013 outage. I added report dates and a year check before answer generation. ${refusalResult}`,
+    source: projectSource(catalog.cloudflare, "#results"),
   },
   {
     id: "how-i-work",
@@ -109,7 +111,7 @@ const background: Known[] = [
   },
   {
     id: "this-site",
-    text: "I built this site with Next.js and TypeScript. This box uses a language model on Groq, with Gemini as backup. It can only answer from a fixed list of facts, and code checks its numbers and tool names.",
+    text: "I built this site with Next.js and TypeScript. This box uses a language model on Groq, with Gemini as backup. It uses a fixed list of facts. Code checks numbers and recognized tool names against those facts.",
     source: { label: "About this site", href: "/about" },
   },
 ];
@@ -118,26 +120,12 @@ const background: Known[] = [
  * What each main project really runs on, taken from its repository. Code uses this to stop
  * an answer from giving one project another project's tools.
  */
-export const stacks: { name: RegExp; page: string; title: string; text: string }[] = [
-  {
-    name: /career ?pilot/i,
-    page: "/work/careerpilot",
-    title: "CareerPilot AI",
-    text: "CareerPilot AI is built with Python, FastAPI, LangGraph, MCP, PostgreSQL, Redis, React and TypeScript. It calls models on Groq, with Gemini as backup. It runs on AWS, on EC2 and RDS behind Nginx, and deploys through GitHub Actions.",
-  },
-  {
-    name: /cloudflare/i,
-    page: "/work/cloudflare-assistant",
-    title: "Cloudflare Incident Assistant",
-    text: "Cloudflare Incident Assistant is built with Python, FastAPI, LlamaIndex, Qdrant, BM25, Hugging Face Transformers for reranking, LangSmith, Docker and React. It calls a model on Groq. Its backend runs on Railway and its frontend on Vercel, with GitHub Actions for checks.",
-  },
-  {
-    name: /code ?sense/i,
-    page: "/work/codesense",
-    title: "CodeSense",
-    text: "CodeSense is built with Python, FastAPI, LangGraph, LangChain, MCP, Tree-sitter, Qdrant, BM25, Neo4j, Celery, Redis, Docker Compose, React and TypeScript. It calls a model on Groq. It runs locally.",
-  },
-];
+export const stacks = Object.values(catalog).map((project) => ({
+  name: project.name,
+  page: projectSource(project).href,
+  title: project.title,
+  text: `${project.title} uses ${[...project.stack, ...project.additional].join(", ")}. ${project.hosting}`,
+}));
 
 /** Everything the AI can point to when it answers a question. */
 export const known: Known[] = [
@@ -158,27 +146,37 @@ export const readyAnswers: ReadyAnswer[] = [
   },
   {
     question: "What have you built?",
-    text: "CareerPilot AI is an agent that finds jobs and shows the proof behind each match. It's live on AWS.\nCloudflare Incident Assistant answers questions from 99 outage reports and cites its sources. It's live too.\nCodeSense explains and refactors unfamiliar code, with a person approving every change. It runs locally.",
+    text: `CareerPilot AI is an agent that finds jobs and shows resume quotes alongside its reasoning. It's live on AWS.\nCloudflare Incident Assistant answers questions from ${retrieval.reports} outage reports and cites its sources. It's live too.\nCodeSense explains and refactors unfamiliar code, with diff approval before publication. It runs locally.`,
     facts: ["careerpilot", "cloudflare", "codesense"],
   },
   {
+    question: "How did you evaluate RAG?",
+    text: `I checked whether the correct incident report came first for ${retrieval.questions} questions. With reranking, top-1 report retrieval reached ${retrieval.final} on the tuning set and ${retrieval.heldOut} in the held-out check. ${retrieval.limitation}`,
+    facts: ["rag", "search"],
+  },
+  {
+    question: "What did you deploy on AWS?",
+    text: "I deployed CareerPilot AI on AWS using EC2 and RDS behind Nginx. Its automatic deployment runs after the tests and ranking and agent evaluation checks pass.",
+    facts: ["aws", "ci-cd", "careerpilot"],
+  },
+  {
     question: "What is your highest education?",
-    text: "A Master of Computer Applications (MCA) from TKM College of Engineering. I finished in 2026 with a CGPA of 8.84 out of 10.\nBefore that I did a Bachelor of Computer Applications.",
+    text: `A Master of Computer Applications (MCA) from TKM College of Engineering. I finished in 2026 with a CGPA of ${profile.cgpa} out of 10.\nBefore that I did a Bachelor of Computer Applications.`,
     facts: ["masters", "experience"],
   },
   {
     question: "Do you have work experience?",
-    text: "Not at a company yet, and I haven't done an internship. I finished my MCA in 2026.\nWhat I can show is two AI products that I built, deployed and keep running, with tests and real results.",
+    text: "Not at a company yet, and I haven't done an internship. I finished my MCA in 2026.\nI independently built three AI projects and deployed two as public demos.",
     facts: ["experience", "careerpilot", "cloudflare"],
   },
   {
     question: "Why should we hire you?",
-    text: "I do the part that comes after the demo: testing whether the AI is right, fixing what fails and keeping it running.\nFor example, my tests caught the Cloudflare assistant describing the wrong outage. I fixed it, and 29 of 30 sampled answers were then judged correct.",
+    text: `I test AI systems and use the failures to improve them. My Cloudflare assistant once described an outage from the wrong year. I added report dates and a year check. ${refusalResult}`,
     facts: ["hardest-problem", "how-i-work"],
   },
   {
     question: "When can you join, and where?",
-    text: "I can join immediately. I'm open to relocating and to remote work, and I'm based in Kannur, Kerala.",
+    text: `I can join immediately. I'm open to relocating and to remote work, and I'm based in ${profile.location}.`,
     facts: ["looking-for"],
   },
 ];

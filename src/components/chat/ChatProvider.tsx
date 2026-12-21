@@ -81,7 +81,8 @@ function useChatState({ email, ready, sample }: Given) {
 
   async function checkJob(from: Place) {
     const text = job.trim();
-    if (text.length < JOB_MIN) {
+    if (checking) return;
+    if (text.length < JOB_MIN || text.length > JOB_MAX) {
       setJobError(jobMessages.length);
       return;
     }
@@ -114,10 +115,18 @@ function useChatState({ email, ready, sample }: Given) {
     setView(next);
   }, []);
 
+  function clearJob() {
+    if (checking) return;
+    setJob("");
+    setCheckedJob("");
+    setResult(null);
+    showJob("write");
+  }
+
   /** Someone pasted a whole posting as a question. */
   const openJob = useCallback(
     (text: string) => {
-      setJob(text.slice(0, JOB_MAX));
+      setJob(text);
       setUse("job");
       showJob("write");
     },
@@ -125,7 +134,9 @@ function useChatState({ email, ready, sample }: Given) {
   );
 
   return {
-    email, ready, sample, use, setUse, turns, ask, answering, view, showJob, job, setJob, openJob,
+    email, ready, sample, use, setUse, turns, ask, answering,
+    clearTurns: () => { if (!answering) setTurns([]); },
+    view, showJob, job, setJob, openJob, clearJob,
     checkedJob, checkJob, checking, jobError, result, pageBoxSeen, setPageBoxSeen,
   };
 }

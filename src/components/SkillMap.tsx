@@ -73,7 +73,7 @@ export function SkillMap() {
   const missing = chosen.kind === "missing";
 
   return (
-    <section ref={root} aria-labelledby="map-title" className="border-t border-line">
+    <section id="skill-map" ref={root} aria-labelledby="map-title" className="scroll-mt-16 border-t border-line">
       <div className={`${page} grid gap-x-12 gap-y-6 py-16 sm:py-24 lg:grid-cols-[1fr_1.25fr] lg:items-center`}>
         <div className="min-w-0">
           <h2 id="map-title" className={bigHeading}>
