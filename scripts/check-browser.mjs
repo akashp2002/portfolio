@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 import { cases } from "../src/content/cases/index.ts";
+import { contributions } from "../src/content/contributions.ts";
 import { profile } from "../src/content/profile.ts";
 import { known } from "../src/content/answers.ts";
 import { sampleDraft, sampleJob } from "../src/content/sample-job.ts";
@@ -42,6 +43,11 @@ try {
     if (path !== "/about") await page.locator(".diagram-grid > svg").first().waitFor();
     if (path === "/") {
       const work = page.locator(".hero + #work");
+      assert.equal(await page.locator('.hero a[href="/#open-source"]').count(), 1);
+      for (const { source, status } of contributions) {
+        const row = work.locator("#open-source li").filter({ has: page.locator(`a[href="${source.href}"]`) });
+        assert.ok((await row.innerText()).includes(status), source.label);
+      }
       assert.equal(await work.locator("article").count(), cases.length);
       for (const { slug, links } of cases) {
         const card = work.locator(`article[aria-labelledby="${slug}"]`);

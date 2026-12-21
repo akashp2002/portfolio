@@ -1,5 +1,6 @@
 import { ranking, agentTests, retrieval, reranking, answerQuality, localModel } from "./metrics.ts";
 import { profile } from "./profile.ts";
+import { contributions } from "./contributions.ts";
 import { projects, projectSource } from "./projects.ts";
 
 // Everything the fit check is allowed to say about me.
@@ -28,6 +29,13 @@ const localLlm = {
 const education = { label: "Education", href: "/about#journey" };
 
 export const facts: Fact[] = [
+  ...contributions.map(({ id, project, status, summary, detail, source, terms }): Fact => ({
+    id,
+    text: `Open source contribution to ${project} (${status}). ${summary} ${detail}`.trim(),
+    source,
+    best: status === "Merged" ? "strong" : "partial",
+    terms,
+  })),
   {
     id: "agents",
     text: "Built an AI agent with LangGraph that plans its own job searches, diagnoses weak results and can expand the search.",

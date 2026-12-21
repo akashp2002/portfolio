@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { capabilities } from "@/content/home";
 import { profile } from "@/content/profile";
+import { mergedContribution } from "@/content/contributions";
 import { page, solidButton, textLink } from "./ui";
 
 export function RecruiterFacts({ overview = false }: { overview?: boolean }) {
@@ -11,6 +12,9 @@ export function RecruiterFacts({ overview = false }: { overview?: boolean }) {
         <p className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl">{profile.role} · {profile.location}, India</p>
         <p className="mt-2 font-medium">{profile.openTo}</p>
         <p className="mt-1 text-sm leading-relaxed text-muted">MCA · TKM College of Engineering · 2026 · {profile.cgpa}/10</p>
+        <a href={mergedContribution.source.href} target="_blank" rel="noopener" className={`${textLink} inline-flex min-h-11 items-center text-sm font-medium`}>
+          Merged contribution to {mergedContribution.project}
+        </a>
       </div>
       {overview && <p className="border-y border-line py-4 leading-relaxed">{profile.pitch}</p>}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 max-[390px]:gap-x-3 max-[390px]:text-sm">

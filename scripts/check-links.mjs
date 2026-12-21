@@ -2,8 +2,10 @@
 import { cases } from "../src/content/cases/index.ts";
 import { sourceUrl, sourcesFor } from "../src/content/evidence.ts";
 import { smallerWork } from "../src/content/home.ts";
+import { contributions } from "../src/content/contributions.ts";
 
 const urls = new Set([
+  ...contributions.map(({ source }) => source.href),
   ...cases.flatMap(({ repo }) => sourcesFor(repo).map(({ file }) => sourceUrl(repo, file))),
   ...cases.flatMap(({ links }) => Object.values(links)),
   ...smallerWork.flatMap(({ code, demo }) => demo ? [code, demo] : [code]),

@@ -58,6 +58,9 @@ export function Hero() {
               Ask AI about me
             </Link>
           </li>
+          <li>
+            <Link href="/#open-source" className={`${textLink} inline-flex min-h-11 items-center`}>Open source</Link>
+          </li>
           {profile.links.slice(0, 2).map((link) => (
             <li key={link.label}>
               <a href={link.href} target="_blank" rel="noopener" className={`${textLink} inline-flex min-h-11 items-center`}>

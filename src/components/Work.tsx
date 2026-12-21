@@ -2,6 +2,7 @@ import { MetricHelp } from "./MetricHelp";
 import { ProjectScreenshot } from "@/components/ProjectScreenshot";
 import Link from "next/link";
 import { cases, type CaseStudy } from "@/content/cases";
+import { contributions } from "@/content/contributions";
 import { DiffCard } from "./DiffCard";
 import { TourButton } from "./ProjectTour";
 import { bigHeading, page, textLink } from "./ui";
@@ -79,6 +80,28 @@ export function Work() {
         <div className="space-y-6 sm:space-y-8">
           {cases.map((item) => <ProjectCard key={item.slug} item={item} />)}
         </div>
+        <section id="open-source" aria-labelledby="contributions-title" className="mt-14 scroll-mt-24 sm:mt-20">
+          <h2 id="contributions-title" className={bigHeading}>Open source</h2>
+          <ul className="mt-6 divide-y divide-line border-y border-line">
+            {contributions.map(({ id, project, status, source, summary, detail }) => (
+              <li key={id} className="grid items-start gap-3 py-6 md:grid-cols-[2fr_3fr] md:gap-10 md:py-8">
+                <div>
+                  <h3 className="font-display text-xl font-bold tracking-tight sm:text-2xl">{project}</h3>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 text-sm">
+                    <span className="rounded-md bg-panel px-2.5 py-1 font-semibold">{status}</span>
+                    <a className={`${textLink} inline-flex min-h-11 items-center font-medium`} href={source.href} target="_blank" rel="noopener">
+                      <span className="sr-only">{project} </span>Pull request #{source.href.split("/").pop()}
+                    </a>
+                  </div>
+                </div>
+                <div className="max-w-[64ch]">
+                  <p className="leading-relaxed sm:text-lg">{summary}</p>
+                  {detail && <p className="mt-2 text-sm leading-relaxed text-muted">{detail}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </section>
   );
